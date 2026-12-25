@@ -1,7 +1,7 @@
 // מסכי האפליקציה. ניתוב לפי hash, ופעולות לפי data-act.
 const $ = (s, r = document) => r.querySelector(s), E = Laws.esc, D = {}, ALL = { q: {}, c: {} }; let WR = [];
 const SUB = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
-const PART = { A: { name: 'מטלת כתיבה', min: 45, w: 20 }, B: { name: 'דין דיוני', min: 100, w: 40 }, C: { name: 'דין מהותי', min: 160, w: 40 } };
+const PART = { I: { name: 'יסודות' }, A: { name: 'מטלת כתיבה', min: 45, w: 20 }, B: { name: 'דין דיוני', min: 100, w: 40 }, C: { name: 'דין מהותי', min: 160, w: 40 } };
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KEY4 = ['א', 'ב', 'ג', 'ד'], pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const main = $('#main'), sheet = $('#sheet'), dlg = $('#dlg'); let act = {}, timer = 0, quiz = null;
@@ -27,23 +27,25 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 // ---------- נתונים ----------
 const qs = f => Object.values(ALL.q).filter(f || (() => 1)), seenQ = q => DB.d.q[q.id];
 const dueCards = s => Object.values(ALL.c).filter(c => (!s || c.s === s) && DB.d.cards[c.id] && DB.d.cards[c.id].due <= Date.now());
-const newCards = s => Object.values(ALL.c).filter(c => (!s || c.s === s) && !DB.d.cards[c.id]);
+// בלי בחירת מקצוע מגישים חומר חדש רק ממקצועות שהלימוד בהם התחיל
+const begun = s => D[s].lessons.some(l => DB.d.lessons[l.id]) || D[s].questions.some(q => seenQ(q));
+const newCards = s => Object.values(ALL.c).filter(c => (s ? c.s === s : begun(c.s)) && !DB.d.cards[c.id]);
 const mistakes = () => qs(q => seenQ(q)?.w);
 function mastery(s) { const d = D[s], q = d.questions, L = d.lessons; const a = q.reduce((n, x) => n + Math.min(2, seenQ(x)?.s || 0) / 2, 0) / q.length, b = L.filter(l => DB.d.lessons[l.id]).length / L.length, c = d.cards.filter(x => (DB.d.cards[x.id]?.i || 0) >= 3).length / d.cards.length; return Math.round((a * .6 + b * .25 + c * .15) * 100); }
 const daysTo = () => DB.d.set.exam ? Math.round((new Date(DB.d.set.exam + 'T00:00') - new Date(DB.today() + 'T00:00')) / DB.DAY) : null;
 const nextLesson = () => { for (const s of ORDER) { const l = D[s.id].lessons.find(l => !DB.d.lessons[l.id]); if (l) return [s, l]; } };
 // סדר לימוד מומלץ: יסודות מהותיים, ואחריהם סדרי הדין הנשענים עליהם
-const ORDER = ['contracts', 'torts', 'jurisdiction', 'civil', 'criminal', 'crimproc', 'property', 'evidence', 'corporate', 'insolvency', 'inherit', 'family', 'ethics', 'constitutional'].map(x => SUB[x]);
+const ORDER = ['intro', 'contracts', 'torts', 'jurisdiction', 'civil', 'criminal', 'crimproc', 'property', 'evidence', 'corporate', 'insolvency', 'inherit', 'family', 'ethics', 'constitutional'].map(x => SUB[x]);
 const heDate = t => new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // ---------- בית ----------
 function home() {
-  const n = daysTo(), nl = nextLesson(), due = dueCards().length + Math.min(10, newCards().length), mis = mistakes().length, run = DB.d.run, unseen = qs(q => !seenQ(q)).length;
+  const n = daysTo(), nl = nextLesson(), due = dueCards().length + Math.min(10, newCards().length), mis = mistakes().length, run = DB.d.run, unseen = qs(q => !seenQ(q)).length, fresh = Math.min(10, qs(q => !seenQ(q) && begun(q.s)).length);
   const left = SUBJECTS.reduce((a, s) => a + D[s.id].lessons.filter(l => !DB.d.lessons[l.id]).length, 0), study = Math.max(1, (n ?? 0) - 21);
   const plan = n == null ? 'קבעו תאריך, והאפליקציה תחשב קצב יומי.' : n < 0 ? 'התאריך שנקבע כבר עבר. עדכנו למועד הבא.' : n === 0 ? 'הבחינה היום. בהצלחה!' : n <= 21 ? 'שלושת השבועות האחרונים: בחינה מדומה כל יומיים־שלושה, וביניהן תיקון טעויות.' : `קצב מומלץ: ${Math.max(1, Math.ceil(left / study * 7))} שיעורים בשבוע ו־${Math.max(5, Math.ceil(unseen / study))} שאלות חדשות ביום. 21 הימים האחרונים שמורים לבחינות מדומות.`;
   const it = (h, b, s, e) => `<li><a class="item" href="${h}"><b>${b}</b><span class="sm mut">${s}</span><span class="end">${e}</span></a></li>`;
   put(page('הלימוד להיום', '', (run ? row('בחינה פתוחה', `<p>${PART[run.part].name}: ענית על ${Object.keys(run.a).length} מתוך ${run.qs.length} שאלות.</p><div><a class="btn" href="#/exam/run">חזרה לבחינה</a></div>`) : '') +
-    row('היום', `<ul class="list">${nl ? it('#/lesson/' + nl[1].id, E(nl[1].title), 'השיעור הבא · ' + nl[0].name, 'שיעור') : ''}${it('#/cards', 'כרטיסיות', due ? 'חזרה מרווחת על מונחים ומועדים' : 'אין כרטיסיות לחזרה כרגע', due || '✓')}${it('#/practice/go/new', 'עשר שאלות חדשות', 'מעורב, מכל המקצועות', unseen ? 10 : '✓')}${mis ? it('#/practice/go/mistakes', 'תיקון טעויות', 'שאלה יוצאת מהרשימה אחרי שתי תשובות נכונות ברצף', mis) : ''}</ul>`) +
+    row('היום', `<ul class="list">${nl ? it('#/lesson/' + nl[1].id, E(nl[1].title), 'השיעור הבא · ' + nl[0].name, 'שיעור') : ''}${it('#/cards', 'כרטיסיות', due ? 'חזרה מרווחת על מונחים ומועדים' : 'כרטיסיות חדשות ייפתחו עם השיעור הראשון בכל מקצוע', due || '✓')}${fresh ? it('#/practice/go/new', 'שאלות חדשות', 'מהמקצועות שכבר התחלתם', fresh) : ''}${mis ? it('#/practice/go/mistakes', 'תיקון טעויות', 'שאלה יוצאת מהרשימה אחרי שתי תשובות נכונות ברצף', mis) : ''}</ul>`) +
     row('עד הבחינה', `<div class="line" style="gap:22px">${n > 0 ? `<div><span class="big">${n}</span> ימים</div>` : ''}<label class="f">תאריך הבחינה שלך<input type="date" id="xd" value="${DB.d.set.exam}"></label></div><p class="mut">${plan}</p>`, 'מועדים רשמיים רק באתר הלשכה') +
     row('מוכנות', `<ul class="list">${['C', 'B'].map(p => { const S = SUBJECTS.filter(s => s.part === p), m = Math.round(S.reduce((a, s) => a + mastery(s.id) * s.w, 0) / 40); return `<li><a class="item" href="#/learn"><b>${PART[p].name}</b><span class="sm mut">${S.length} מקצועות</span><span class="end">${m}%</span><span class="bar"><i style="width:${m}%"></i></span></a></li>`; }).join('')}</ul>`) +
     row('כדאי להכיר', `<ul class="list">${it('#/path', 'הדרך לרישיון עורך דין', 'תואר, התמחות, בחינות וקבלה ללשכה', '')}${it('#/drill', 'איפה זה כתוב?', 'תרגול התמצאות מהירה בחקיקה', '')}</ul><p class="sm mut" id="off"></p>`)));
@@ -52,17 +54,17 @@ function home() {
 
 // ---------- לימוד ----------
 function learn() {
-  put(page('מקצועות הלימוד', 'כל מקצוע כולל שיעורים, כרטיסיות ושאלות. לחיצה על הפניה לסעיף פותחת את לשון החוק.', ['C', 'B'].map(p => row(PART[p].name, `<ul class="list">${SUBJECTS.filter(s => s.part === p).map(s => { const d = D[s.id], m = mastery(s.id); return `<li><a class="item" href="#/learn/${s.id}"><b>${s.name}</b><span class="sm mut">${d.lessons.length} שיעורים · ${d.questions.length} שאלות</span><span class="end">${m}%</span><span class="bar"><i style="width:${m}%"></i></span></a></li>`; }).join('')}</ul>`, p === 'C' ? 'בבחינה מצורף קובץ חקיקה' : 'בבחינה אין חקיקה')).join('')));
+  put(page('מקצועות הלימוד', 'לומדים מאפס? התחילו ביסודות, והמשיכו לפי הסדר שבדף הבית. לחיצה על הפניה לסעיף פותחת את לשון החוק.', ['I', 'C', 'B'].map(p => row(PART[p].name, `<ul class="list">${ORDER.filter(s => s.part === p).map(s => { const d = D[s.id], m = mastery(s.id); return `<li><a class="item" href="#/learn/${s.id}"><b>${s.name}</b><span class="sm mut">${d.lessons.length} שיעורים · ${d.questions.length} שאלות</span><span class="end">${m}%</span><span class="bar"><i style="width:${m}%"></i></span></a></li>`; }).join('')}</ul>`, { I: 'לפני הכול', C: 'בבחינה מצורף קובץ חקיקה', B: 'בבחינה אין חקיקה' }[p])).join('')));
 }
 function subject(id) {
   const s = SUB[id], d = D[id]; if (!s) return learn();
-  put(page(s.name, `חלק מ${PART[s.part].name}`, row('שיעורים', `<ul class="list">${d.lessons.map(l => `<li><a class="item${DB.d.lessons[l.id] ? ' done' : ''}" href="#/lesson/${l.id}"><b>${E(l.title)}</b></a></li>`).join('')}</ul>`) +
+  put(page(s.name, s.part === 'I' ? 'כאן מתחילים, בלי שום ידע קודם' : `חלק מ${PART[s.part].name}`, row('שיעורים', `<ul class="list">${d.lessons.map(l => `<li><a class="item${DB.d.lessons[l.id] ? ' done' : ''}" href="#/lesson/${l.id}"><b>${E(l.title)}</b></a></li>`).join('')}</ul>`) +
     row('תרגול', `<div class="line"><a class="btn" href="#/practice/go/subj/${id}">תרגול ${d.questions.length} שאלות</a><a class="btn g" href="#/cards/${id}">${d.cards.length} כרטיסיות</a></div>`) +
     row('חקיקה', `<ul class="list">${Laws.index.filter(l => l.subj === id || d.used.has(l.id)).map(l => `<li><a class="item" href="#/law/${l.id}"><b>${E(l.name)}</b><span class="end">${l.secs} סעיפים</span></a></li>`).join('')}</ul>`), ['#/learn', 'כל המקצועות']));
 }
 function lesson(id) {
   const [s] = id.split('.'), d = D[s], i = d?.lessons.findIndex(l => l.id === id) ?? -1; if (i < 0) return learn(); const l = d.lessons[i], nx = d.lessons[i + 1]; let h = '', ul = false;
-  for (const t of l.body.trim().split('\n')) { const li = t.startsWith('- '); if (li && !ul) h += '<ul>'; if (!li && ul) h += '</ul>'; ul = li; h += li ? `<li>${md(t.slice(2))}</li>` : t.startsWith('! ') ? `<p class="tip"><b>לבחינה: </b>${md(t.slice(2))}</p>` : `<p>${md(t)}</p>`; } if (ul) h += '</ul>';
+  for (const t of l.body.trim().split('\n')) { const li = t.startsWith('- '); if (li && !ul) h += '<ul>'; if (!li && ul) h += '</ul>'; ul = li; h += li ? `<li>${md(t.slice(2))}</li>` : t.startsWith('~ ') ? `<p class="case"><b>דוגמה: </b>${md(t.slice(2))}</p>` : t.startsWith('! ') ? `<p class="tip"><b>לבחינה: </b>${md(t.slice(2))}</p>` : `<p>${md(t)}</p>`; } if (ul) h += '</ul>';
   put(page(E(l.title), '', row(`שיעור ${i + 1} מתוך ${d.lessons.length}`, `<div class="lesson">${h}</div>`) + row('המשך', `<div class="line"><button class="btn" data-act="fin">${nx ? 'סיימתי, לשיעור הבא' : 'סיימתי, לתרגול המקצוע'}</button>${DB.d.lessons[id] ? '<span class="mut">השיעור כבר סומן כנלמד</span>' : ''}</div>`), ['#/learn/' + s, SUB[s].name]));
   act = { fin() { DB.d.lessons[id] = 1; DB.d.days[DB.today()] = (DB.d.days[DB.today()] || 0) + 1; DB.save(); location.hash = nx ? '#/lesson/' + nx.id : '#/practice/go/subj/' + s; } };
 }
@@ -79,7 +81,7 @@ const pick = (L, n, rand) => { L = shuf(L); if (!rand) L.sort((a, b) => (seenQ(a
 const mkQ = q => ({ id: q.id, o: shuf([0, 1, 2, 3]) });
 function start(list) { quiz = { qs: list.map(mkQ), i: 0, a: {} }; if (location.hash === '#/quiz') quizView(); else location.replace('#/quiz'); }
 function go(mode, id) {
-  let L; if (mode === 'mistakes') L = shuf(mistakes()).slice(0, 20); else if (mode === 'subj' && SUB[id]) L = pick(D[id].questions, 99); else { const bySub = SUBJECTS.map(s => pick(D[s.id].questions, 3)).flat(); L = pick(bySub.filter(q => !seenQ(q)), 10); if (!L.length) L = pick(qs(), 10); }
+  let L; if (mode === 'mistakes') L = shuf(mistakes()).slice(0, 20); else if (mode === 'subj' && SUB[id]) L = pick(D[id].questions, 99); else { let S = SUBJECTS.filter(s => begun(s.id)); if (!S.length) S = [SUB.intro]; const bySub = S.map(s => pick(D[s.id].questions, Math.max(3, Math.ceil(10 / S.length)))).flat(); L = pick(bySub.filter(q => !seenQ(q)), 10); if (!L.length) L = pick(qs(q => S.some(s => s.id === q.s)), 10); }
   if (!L.length) { location.replace('#/practice'); return toast('אין כרגע טעויות פתוחות.'); } start(L);
 }
 const opts = (q, r, chosen, reveal) => `<div class="opts">${r.o.map((k, i) => `<button class="opt${reveal ? k === 0 ? ' r' : k === chosen ? ' w' : '' : ''}" data-act="opt" data-k="${k}" aria-pressed="${chosen === k}" ${reveal ? 'disabled' : ''}><span class="k">${reveal && k === 0 ? '✓' : reveal && k === chosen ? '✗' : KEY4[i]}</span><span>${E(q.a[k])}</span></button>`).join('')}</div>`;
@@ -178,7 +180,7 @@ function law(id, sec) { if (!Laws.byId[id]) return laws(); put('<div class="wrap
 // ---------- הדרך לרישיון ----------
 function path() {
   const x = (u, t) => `<li><a class="item" href="${u}" target="_blank" rel="noopener"><b>${t}</b><span class="end">↗</span></a></li>`;
-  put(page('הדרך לרישיון עורך דין', 'האפליקציה מכינה לבחינות. היא אינה מחליפה תואר במשפטים והתמחות, שבלעדיהם אי אפשר לקבל רישיון.', [
+  put(page('הדרך לרישיון עורך דין', 'את החומר אפשר ללמוד לבד, גם בלי תואר. כדי לגשת לבחינות ולקבל רישיון נדרשים תואר מוכר והתמחות.', [
     ['1. תואר במשפטים', 'השכלה משפטית גבוהה ממוסד מוכר בישראל, או ממוסד בחו״ל שהוכר בהליך הקבוע בחוק [bar:25].'], ['2. התמחות', 'תקופת ההתמחות היא 12 חודשים, אצל מאמן כשיר. יש כללים אחרים למי שהוסמך ועבד כעורך דין בחו״ל [bar:35].'],
     ['3. בחינות ההסמכה', 'בתום ההתמחות נבחנים, בין השאר, בדין המהותי ובסדרי דין. החוק פוטר מהבחינה חלק מעורכי הדין הוותיקים שהוסמכו בחו״ל [bar:38].'], ['4. קבלה ללשכה', 'בגיר, תושב ישראל, הכשיר לכך נעשה עורך דין עם קבלתו כחבר הלשכה [bar:42]. הלשכה רשאית לסרב, למשל בשל עבירה שיש עמה קלון [bar:44].']].map(([a, b]) => row(a, `<p class="lesson">${md(b)}</p>`)).join('') +
     row('מתכונת הבחינה', `<div class="scroll"><table class="tbl"><tr><th>חלק<th>היקף<th>זמן<th>משקל<th>חקיקה</tr><tr><td>מטלת כתיבה<td>מטלה אחת<td>45 דק׳<td>20%<td>לפי המטלה<tr><td>דין דיוני<td>40 שאלות<td>100 דק׳<td>40%<td>אין<tr><td>דין מהותי<td>40 שאלות<td>160 דק׳<td>40%<td>קובץ מצורף</table></div><p>שני מועדים בשנה, לרוב סביב יוני ודצמבר. יש מתכונת מקוצרת לזכאים. חקיקה נבחנת, לפי הפרסומים, בנוסח שבתוקף כחודש לפני הבחינה, ופסיקה עד כשלושה חודשים לפניה.</p><p class="tip"><b>לאימות: </b>פרטי המתכונת וציון המעבר (60) נאספו בדצמבר 2026 מפרסומים משניים, כי אתר הלשכה לא היה נגיש לבדיקה אוטומטית. לפני ההרשמה בדקו מועד, חומר וציון מעבר באתר הלשכה.</p>`) +
