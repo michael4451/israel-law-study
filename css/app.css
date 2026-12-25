@@ -68,3 +68,6 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink)}dialog::backdr
 @media(max-width:700px){.item:has(>.line){grid-template-columns:1fr}.item>.end.line{grid-column:1;grid-row:auto}}
 .top+.row{border-top:0;padding-top:0}
 .case{border-inline-start:3px solid var(--acc,currentColor);padding:4px 14px;background:color-mix(in srgb,var(--acc,currentColor) 6%,transparent);border-radius:var(--r)}
+
+.open{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:14px 16px;margin:0 0 14px}.open textarea{min-height:120px;background:var(--bg)}.open summary{min-height:44px;display:flex;align-items:center;color:var(--acc);font-weight:650;cursor:pointer}.open p:last-child{margin:0}
+.pad{padding:14px 16px;display:grid;gap:6px}.pad a{display:inline-flex;align-items:center;min-height:44px}.rd{display:inline-flex;align-items:center;gap:8px;min-height:44px}.rd input{width:22px;height:22px;accent-color:var(--acc)}

@@ -82,4 +82,41 @@ spouses|חוק יחסי ממון בין בני זוג|family
 capacity|חוק הכשרות המשפטית והאפוטרופסות|family
 violence|חוק למניעת אלימות במשפחה|family
 famreg|תקנות בית המשפט לענייני משפחה (סדרי דין)|family
+workhours|חוק שעות עבודה ומנוחה|labor
+vacation|חוק חופשה שנתית|labor
+severance|חוק פיצויי פיטורים|labor
+notice|חוק הודעה מוקדמת לפיטורים ולהתפטרות|labor
+wageprot|חוק הגנת השכר|labor
+minwage|חוק שכר מינימום|labor
+equalopp|חוק שוויון ההזדמנויות בעבודה|labor
+collective|חוק הסכמים קיבוציים|labor
+labordisp|חוק יישוב סכסוכי עבודה|labor
+womenwork|חוק עבודת נשים|labor
+equalpay|חוק שכר שווה לעובדת ולעובד|labor
+harass|חוק למניעת הטרדה מינית|labor
+incometax|פקודת מס הכנסה|tax
+vat|חוק מס ערך מוסף|tax
+bleconomy|חוק-יסוד: משק המדינה|xmoney
+budget|חוק יסודות התקציב|xmoney
+blcomptroller|חוק-יסוד: מבקר המדינה|xmoney
+tenders|חוק חובת המכרזים|admin
+foi|חוק חופש המידע|admin
+reasons|חוק לתיקון סדרי המינהל (החלטות והנמקות)|admin
+blarmy|חוק-יסוד: הצבא|constitutional
+blreferendum|חוק-יסוד: משאל עם|constitutional
+independence|מגילת העצמאות של מדינת ישראל|constitutional
+returnlaw|חוק השבות|constitutional
+citizenship|חוק האזרחות|constitutional
+womeneq|חוק שיווי זכויות האשה|xsociety
+nodiscrim|חוק איסור הפליה במוצרים, בשירותים ובכניסה למקומות בידור ולמקומות ציבוריים|xsociety
+disability|חוק שוויון זכויות לאנשים עם מוגבלות|welfare
+natins|חוק הביטוח הלאומי|welfare
+health|חוק ביטוח בריאות ממלכתי|welfare
+incsupport|חוק הבטחת הכנסה|welfare
+regprinciples|חוק עקרונות האסדרה|xreg
+concentration|חוק לקידום התחרות ולצמצום הריכוזיות|xreg
+pricecontrol|חוק פיקוח על מחירי מצרכים ושירותים|xreg
+bankservice|חוק הבנקאות (שירות ללקוח)|xreg
+govcorp|חוק החברות הממשלתיות|corporate
+amutot|חוק העמותות|corporate
 `.trim().split('\n').map(l => l.split('|'));

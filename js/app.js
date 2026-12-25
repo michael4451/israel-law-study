@@ -1,7 +1,7 @@
 // מסכי האפליקציה. ניתוב לפי hash, ופעולות לפי data-act.
 const $ = (s, r = document) => r.querySelector(s), E = Laws.esc, D = {}, ALL = { q: {}, c: {} }; let WR = [];
 const SUB = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
-const PART = { I: { name: 'יסודות' }, A: { name: 'מטלת כתיבה', min: 45, w: 20 }, B: { name: 'דין דיוני', min: 100, w: 40 }, C: { name: 'דין מהותי', min: 160, w: 40 } };
+const PART = { I: { name: 'יסודות' }, D: { name: 'קורסי התואר' }, X: { name: 'התעמקות' }, A: { name: 'מטלת כתיבה', min: 45, w: 20 }, B: { name: 'דין דיוני', min: 100, w: 40 }, C: { name: 'דין מהותי', min: 160, w: 40 } };
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KEY4 = ['א', 'ב', 'ג', 'ד'], pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const main = $('#main'), sheet = $('#sheet'), dlg = $('#dlg'); let act = {}, timer = 0, quiz = null;
@@ -34,37 +34,46 @@ const mistakes = () => qs(q => seenQ(q)?.w);
 function mastery(s) { const d = D[s], q = d.questions, L = d.lessons; const a = q.reduce((n, x) => n + Math.min(2, seenQ(x)?.s || 0) / 2, 0) / q.length, b = L.filter(l => DB.d.lessons[l.id]).length / L.length, c = d.cards.filter(x => (DB.d.cards[x.id]?.i || 0) >= 3).length / d.cards.length; return Math.round((a * .6 + b * .25 + c * .15) * 100); }
 const daysTo = () => DB.d.set.exam ? Math.round((new Date(DB.d.set.exam + 'T00:00') - new Date(DB.today() + 'T00:00')) / DB.DAY) : null;
 const nextLesson = () => { for (const s of ORDER) { const l = D[s.id].lessons.find(l => !DB.d.lessons[l.id]); if (l) return [s, l]; } };
-// סדר לימוד מומלץ: יסודות מהותיים, ואחריהם סדרי הדין הנשענים עליהם
-const ORDER = ['intro', 'contracts', 'torts', 'jurisdiction', 'civil', 'criminal', 'crimproc', 'property', 'evidence', 'corporate', 'insolvency', 'inherit', 'family', 'ethics', 'constitutional'].map(x => SUB[x]);
+// סדר הלימוד הוא סדר התוכנית שב-subjects.js
+const ORDER = PROGRAM.flatMap(y => y.s).map(x => SUB[x]), YEARS = PROGRAM.slice(0, 3);
+const lessonsOf = ids => ids.flatMap(x => D[x].lessons), doneOf = L => L.filter(l => DB.d.lessons[l.id]).length;
 const heDate = t => new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // ---------- בית ----------
 function home() {
-  const n = daysTo(), nl = nextLesson(), due = dueCards().length + Math.min(10, newCards().length), mis = mistakes().length, run = DB.d.run, unseen = qs(q => !seenQ(q)).length, fresh = Math.min(10, qs(q => !seenQ(q) && begun(q.s)).length);
-  const left = SUBJECTS.reduce((a, s) => a + D[s.id].lessons.filter(l => !DB.d.lessons[l.id]).length, 0), study = Math.max(1, (n ?? 0) - 21);
-  const plan = n == null ? 'קבעו תאריך, והאפליקציה תחשב קצב יומי.' : n < 0 ? 'התאריך שנקבע כבר עבר. עדכנו למועד הבא.' : n === 0 ? 'הבחינה היום. בהצלחה!' : n <= 21 ? 'שלושת השבועות האחרונים: בחינה מדומה כל יומיים־שלושה, וביניהן תיקון טעויות.' : `קצב מומלץ: ${Math.max(1, Math.ceil(left / study * 7))} שיעורים בשבוע ו־${Math.max(5, Math.ceil(unseen / study))} שאלות חדשות ביום. 21 הימים האחרונים שמורים לבחינות מדומות.`;
+  const n = daysTo(), nl = nextLesson(), due = dueCards().length + Math.min(10, newCards().length), mis = mistakes().length, run = DB.d.run, degree = YEARS.flatMap(y => y.s), unseen = qs(q => !seenQ(q) && degree.includes(q.s)).length, fresh = Math.min(10, qs(q => !seenQ(q) && begun(q.s)).length);
+  const DL = lessonsOf(degree), left = DL.length - doneOf(DL), yr = nl && PROGRAM.find(y => y.s.includes(nl[0].id)), study = Math.max(1, (n ?? 0) - 21);
+  const plan = n == null ? 'אין צורך למהר. כשתקבעו תאריך, האפליקציה תחשב קצב לסיום התואר ולחזרה לפני הבחינה.' : n < 0 ? 'התאריך שנקבע כבר עבר. עדכנו למועד הבא.' : n === 0 ? 'הבחינה היום. בהצלחה!' : n <= 21 ? 'שלושת השבועות האחרונים: בחינה מדומה כל יומיים־שלושה, וביניהן תיקון טעויות.' : `קצב מומלץ: ${Math.max(1, Math.ceil(left / study * 7))} שיעורים בשבוע ו־${Math.max(5, Math.ceil(unseen / study))} שאלות חדשות ביום. 21 הימים האחרונים שמורים לבחינות מדומות.`;
   const it = (h, b, s, e) => `<li><a class="item" href="${h}"><b>${b}</b><span class="sm mut">${s}</span><span class="end">${e}</span></a></li>`;
   put(page('הלימוד להיום', '', (run ? row('בחינה פתוחה', `<p>${PART[run.part].name}: ענית על ${Object.keys(run.a).length} מתוך ${run.qs.length} שאלות.</p><div><a class="btn" href="#/exam/run">חזרה לבחינה</a></div>`) : '') +
-    row('היום', `<ul class="list">${nl ? it('#/lesson/' + nl[1].id, E(nl[1].title), 'השיעור הבא · ' + nl[0].name, 'שיעור') : ''}${it('#/cards', 'כרטיסיות', due ? 'חזרה מרווחת על מונחים ומועדים' : 'כרטיסיות חדשות ייפתחו עם השיעור הראשון בכל מקצוע', due || '✓')}${fresh ? it('#/practice/go/new', 'שאלות חדשות', 'מהמקצועות שכבר התחלתם', fresh) : ''}${mis ? it('#/practice/go/mistakes', 'תיקון טעויות', 'שאלה יוצאת מהרשימה אחרי שתי תשובות נכונות ברצף', mis) : ''}</ul>`) +
-    row('עד הבחינה', `<div class="line" style="gap:22px">${n > 0 ? `<div><span class="big">${n}</span> ימים</div>` : ''}<label class="f">תאריך הבחינה שלך<input type="date" id="xd" value="${DB.d.set.exam}"></label></div><p class="mut">${plan}</p>`, 'מועדים רשמיים רק באתר הלשכה') +
-    row('מוכנות', `<ul class="list">${['C', 'B'].map(p => { const S = SUBJECTS.filter(s => s.part === p), m = Math.round(S.reduce((a, s) => a + mastery(s.id) * s.w, 0) / 40); return `<li><a class="item" href="#/learn"><b>${PART[p].name}</b><span class="sm mut">${S.length} מקצועות</span><span class="end">${m}%</span><span class="bar"><i style="width:${m}%"></i></span></a></li>`; }).join('')}</ul>`) +
+    row('היום', `<ul class="list">${nl ? it('#/lesson/' + nl[1].id, E(nl[1].title), `השיעור הבא · ${yr.name} · ${nl[0].name}`, 'שיעור') : ''}${it('#/cards', 'כרטיסיות', due ? 'חזרה מרווחת על מונחים ומועדים' : 'כרטיסיות חדשות ייפתחו עם השיעור הראשון בכל מקצוע', due || '✓')}${fresh ? it('#/practice/go/new', 'שאלות חדשות', 'מהמקצועות שכבר התחלתם', fresh) : ''}${mis ? it('#/practice/go/mistakes', 'תיקון טעויות', 'שאלה יוצאת מהרשימה אחרי שתי תשובות נכונות ברצף', mis) : ''}</ul>`) +
+    row('התואר', `<ul class="list">${YEARS.map(y => { const L = lessonsOf(y.s), k = doneOf(L), m = pct(k, L.length); return `<li><a class="item" href="#/learn"><b>${y.name}</b><span class="sm mut">${y.sub}</span><span class="end">${k} מתוך ${L.length} שיעורים</span><span class="bar"><i style="width:${m}%"></i></span></a></li>`; }).join('')}</ul>`) +
+    row('עד בחינת הלשכה', `<div class="line" style="gap:22px">${n > 0 ? `<div><span class="big">${n}</span> ימים</div>` : ''}<label class="f">תאריך הבחינה שלך<input type="date" id="xd" value="${DB.d.set.exam}"></label></div><p class="mut">${plan}</p>`, 'מועדים רשמיים רק באתר הלשכה') +
+    row('מוכנות לבחינה', `<ul class="list">${['C', 'B'].map(p => { const S = SUBJECTS.filter(s => s.part === p), m = Math.round(S.reduce((a, s) => a + mastery(s.id) * s.w, 0) / 40); return `<li><a class="item" href="#/learn"><b>${PART[p].name}</b><span class="sm mut">${S.length} מקצועות</span><span class="end">${m}%</span><span class="bar"><i style="width:${m}%"></i></span></a></li>`; }).join('')}</ul>`) +
     row('כדאי להכיר', `<ul class="list">${it('#/path', 'הדרך לרישיון עורך דין', 'תואר, התמחות, בחינות וקבלה ללשכה', '')}${it('#/drill', 'איפה זה כתוב?', 'תרגול התמצאות מהירה בחקיקה', '')}</ul><p class="sm mut" id="off"></p>`)));
   $('#xd').onchange = e => { DB.d.set.exam = e.target.value; DB.save(); home(); }; offline.show();
 }
 
 // ---------- לימוד ----------
 function learn() {
-  put(page('מקצועות הלימוד', 'לומדים מאפס? התחילו ביסודות, והמשיכו לפי הסדר שבדף הבית. לחיצה על הפניה לסעיף פותחת את לשון החוק.', ['I', 'C', 'B'].map(p => row(PART[p].name, `<ul class="list">${ORDER.filter(s => s.part === p).map(s => { const d = D[s.id], m = mastery(s.id); return `<li><a class="item" href="#/learn/${s.id}"><b>${s.name}</b><span class="sm mut">${d.lessons.length} שיעורים · ${d.questions.length} שאלות</span><span class="end">${m}%</span><span class="bar"><i style="width:${m}%"></i></span></a></li>`; }).join('')}</ul>`, { I: 'לפני הכול', C: 'בבחינה מצורף קובץ חקיקה', B: 'בבחינה אין חקיקה' }[p])).join('')));
+  const it = (h, b, s) => `<li><a class="item" href="${h}"><b>${b}</b><span class="sm mut">${s}</span></a></li>`, tag = { I: 'כאן מתחילים', C: 'נבחן בלשכה, עם חקיקה', B: 'נבחן בלשכה, בלי חקיקה', D: 'קורס תואר', X: '' };
+  put(page('תוכנית הלימודים', 'לומדים לפי הסדר: שלוש שנות תואר, ובסופן הכנה לבחינת הלשכה. את יחידות ההתעמקות אפשר לפתוח בכל שלב.', PROGRAM.map(y => row(y.name, `<ul class="list">${y.s.map(x => { const s = SUB[x], d = D[x], k = doneOf(d.lessons), n = d.lessons.length; return `<li><a class="item${k === n ? ' done' : ''}" href="#/learn/${x}"><b>${s.name}</b><span class="sm mut">${[tag[s.part], n + ' שיעורים', d.questions.length + ' שאלות'].filter(Boolean).join(' · ')}</span><span class="end">${k}/${n}</span><span class="bar"><i style="width:${pct(k, n)}%"></i></span></a></li>`; }).join('')}</ul>`, y.sub)).join('') +
+    row('הכנה ללשכה', `<ul class="list">${it('#/practice/go/mistakes', 'תיקון טעויות', 'חזרה על כל מה שטעיתם בו')}${it('#/drill', 'איפה זה כתוב?', 'התמצאות מהירה בחקיקה')}${it('#/writing', 'מטלות כתיבה', WR.length + ' מטלות עם מחוון ופתרון לדוגמה')}${it('#/exam', 'בחינה מדומה', 'עם שעון, לפי מתכונת הבחינה')}${it('#/path', 'הדרך לרישיון', 'מה נדרש מעבר לידע')}</ul>`, 'אחרי שלוש השנים')));
 }
 function subject(id) {
   const s = SUB[id], d = D[id]; if (!s) return learn();
-  put(page(s.name, s.part === 'I' ? 'כאן מתחילים, בלי שום ידע קודם' : `חלק מ${PART[s.part].name}`, row('שיעורים', `<ul class="list">${d.lessons.map(l => `<li><a class="item${DB.d.lessons[l.id] ? ' done' : ''}" href="#/lesson/${l.id}"><b>${E(l.title)}</b></a></li>`).join('')}</ul>`) +
+  put(page(s.name, `${PROGRAM.find(y => y.s.includes(id)).name} · ${{ I: 'כאן מתחילים, בלי שום ידע קודם', D: 'קורס תואר, לא נכלל בבחינות המדומות', X: 'יחידת התעמקות, לא נכללת בבחינות המדומות' }[s.part] || 'חלק מ' + PART[s.part].name}`, row('שיעורים', `<ul class="list">${d.lessons.map(l => `<li><a class="item${DB.d.lessons[l.id] ? ' done' : ''}" href="#/lesson/${l.id}"><b>${E(l.title)}</b></a></li>`).join('')}</ul>`) +
     row('תרגול', `<div class="line"><a class="btn" href="#/practice/go/subj/${id}">תרגול ${d.questions.length} שאלות</a><a class="btn g" href="#/cards/${id}">${d.cards.length} כרטיסיות</a></div>`) +
-    row('חקיקה', `<ul class="list">${Laws.index.filter(l => l.subj === id || d.used.has(l.id)).map(l => `<li><a class="item" href="#/law/${l.id}"><b>${E(l.name)}</b><span class="end">${l.secs} סעיפים</span></a></li>`).join('')}</ul>`), ['#/learn', 'כל המקצועות']));
+    (d.cases.length ? row('פסקי דין לקריאה', `<ul class="list">${d.cases.map(c => { const k = id + ':' + c.name; return `<li class="pad"><b>${E(c.name)}</b><span class="sm mut">${E(c.cite)}</span><p>${E(c.held)}</p><p><b>לחשוב תוך כדי קריאה: </b>${E(c.ask)}</p><div class="line sp"><a href="${E(/^https:/.test(c.src) ? c.src : 'https://he.wikipedia.org/wiki/' + encodeURIComponent(c.src.replace(/ /g, '_')))}" target="_blank" rel="noopener">רקע לפסק הדין ↗</a><label class="rd"><input type="checkbox" data-act="read" data-k="${E(k)}" ${DB.d.reads[k] ? 'checked' : ''}> קראתי</label></div></li>`; }).join('')}</ul>`, 'הקישורים דורשים אינטרנט') : '') +
+    row('חקיקה', `<ul class="list">${Laws.index.filter(l => l.subj === id || d.used.has(l.id)).map(l => `<li><a class="item" href="#/law/${l.id}"><b>${E(l.name)}</b><span class="end">${l.secs} סעיפים</span></a></li>`).join('')}</ul>`), ['#/learn', 'תוכנית הלימודים']));
+  act = { read(b) { if (b.checked) DB.d.reads[b.dataset.k] = 1; else delete DB.d.reads[b.dataset.k]; DB.save(); } };
 }
+// שאלה פתוחה: כותבים תשובה, ורק אז משווים. הטקסט נשמר במכשיר
+function openQ(id, t) { const [q, a] = t.split(' | '), k = id + ':' + Parse.hash(q); return `<div class="open"><p><b>חשבו וכתבו: </b>${md(q)}</p><textarea data-note="${k}" aria-label="התשובה שלי" placeholder="התשובה שלי…">${E(DB.d.notes[k] || '')}</textarea><details><summary>השוואה לתשובה מוצעת</summary><p>${md(a)}</p></details></div>`; }
+document.addEventListener('input', e => { const k = e.target.dataset?.note; if (!k) return; if (e.target.value.trim()) DB.d.notes[k] = e.target.value; else delete DB.d.notes[k]; DB.save(); });
 function lesson(id) {
   const [s] = id.split('.'), d = D[s], i = d?.lessons.findIndex(l => l.id === id) ?? -1; if (i < 0) return learn(); const l = d.lessons[i], nx = d.lessons[i + 1]; let h = '', ul = false;
-  for (const t of l.body.trim().split('\n')) { const li = t.startsWith('- '); if (li && !ul) h += '<ul>'; if (!li && ul) h += '</ul>'; ul = li; h += li ? `<li>${md(t.slice(2))}</li>` : t.startsWith('~ ') ? `<p class="case"><b>דוגמה: </b>${md(t.slice(2))}</p>` : t.startsWith('! ') ? `<p class="tip"><b>לבחינה: </b>${md(t.slice(2))}</p>` : `<p>${md(t)}</p>`; } if (ul) h += '</ul>';
+  for (const t of l.body.trim().split('\n')) { const li = t.startsWith('- '); if (li && !ul) h += '<ul>'; if (!li && ul) h += '</ul>'; ul = li; h += li ? `<li>${md(t.slice(2))}</li>` : t.startsWith('~ ') ? `<p class="case"><b>דוגמה: </b>${md(t.slice(2))}</p>` : t.startsWith('^ ') ? openQ(id, t.slice(2)) : t.startsWith('! ') ? `<p class="tip"><b>לבחינה: </b>${md(t.slice(2))}</p>` : `<p>${md(t)}</p>`; } if (ul) h += '</ul>';
   put(page(E(l.title), '', row(`שיעור ${i + 1} מתוך ${d.lessons.length}`, `<div class="lesson">${h}</div>`) + row('המשך', `<div class="line"><button class="btn" data-act="fin">${nx ? 'סיימתי, לשיעור הבא' : 'סיימתי, לתרגול המקצוע'}</button>${DB.d.lessons[id] ? '<span class="mut">השיעור כבר סומן כנלמד</span>' : ''}</div>`), ['#/learn/' + s, SUB[s].name]));
   act = { fin() { DB.d.lessons[id] = 1; DB.d.days[DB.today()] = (DB.d.days[DB.today()] || 0) + 1; DB.save(); location.hash = nx ? '#/lesson/' + nx.id : '#/practice/go/subj/' + s; } };
 }
@@ -72,7 +81,7 @@ function lesson(id) {
 // ---------- תרגול ----------
 function practice() {
   const mis = mistakes().length;
-  put(page('תרגול', 'משוב והפניה לחוק אחרי כל שאלה.', `<form id="pf">` + row('מה לתרגל', `<div class="seg">${[['all', 'הכול'], ['C', 'דין מהותי'], ['B', 'דין דיוני']].map(([v, t], i) => `<label><input type="radio" name="p" value="${v}" ${i ? '' : 'checked'}><span>${t}</span></label>`).join('')}</div><label class="f">או מקצוע אחד<select name="s"><option value="">כל המקצועות שבחרתי למעלה</option>${SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>`) +
+  put(page('תרגול', 'משוב והפניה לחוק אחרי כל שאלה.', `<form id="pf">` + row('מה לתרגל', `<div class="seg">${[['all', 'הכול'], ['D', 'קורסי תואר'], ['X', 'התעמקות'], ['C', 'דין מהותי'], ['B', 'דין דיוני']].map(([v, t], i) => `<label><input type="radio" name="p" value="${v}" ${i ? '' : 'checked'}><span>${t}</span></label>`).join('')}</div><label class="f">או מקצוע אחד<select name="s"><option value="">כל המקצועות שבחרתי למעלה</option>${ORDER.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>`) +
     row('אילו שאלות', `<div class="seg">${[['mix', 'קודם חדשות'], ['mistakes', `טעויות (${mis})`], ['rand', 'אקראי']].map(([v, t], i) => `<label><input type="radio" name="m" value="${v}" ${i ? '' : 'checked'}><span>${t}</span></label>`).join('')}</div><div class="seg">${[10, 20, 40].map((n, i) => `<label><input type="radio" name="n" value="${n}" ${i ? '' : 'checked'}><span>${n} שאלות</span></label>`).join('')}</div><div><button class="btn">התחלה</button></div>`) + '</form>' +
     row('עוד תרגול', `<ul class="list"><li><a class="item" href="#/cards"><b>כרטיסיות</b><span class="sm mut">מונחים, מועדים ומבחנים</span></a></li><li><a class="item" href="#/drill"><b>איפה זה כתוב?</b><span class="sm mut">מזהים את החוק והסעיף לפי הנושא</span></a></li><li><a class="item" href="#/writing"><b>מטלת כתיבה</b><span class="sm mut">${WR.length} מטלות עם מחוון ופתרון לדוגמה</span></a></li></ul>`)));
   $('#pf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), s = f.get('s'), p = f.get('p'), m = f.get('m'); let L = qs(q => s ? q.s === s : p === 'all' || SUB[q.s].part === p); if (m === 'mistakes') L = L.filter(q => seenQ(q)?.w); if (!L.length) return toast('אין שאלות מתאימות. נסו בחירה אחרת.'); start(pick(L, +f.get('n'), m === 'rand')); };
@@ -85,7 +94,7 @@ function go(mode, id) {
   if (!L.length) { location.replace('#/practice'); return toast('אין כרגע טעויות פתוחות.'); } start(L);
 }
 const opts = (q, r, chosen, reveal) => `<div class="opts">${r.o.map((k, i) => `<button class="opt${reveal ? k === 0 ? ' r' : k === chosen ? ' w' : '' : ''}" data-act="opt" data-k="${k}" aria-pressed="${chosen === k}" ${reveal ? 'disabled' : ''}><span class="k">${reveal && k === 0 ? '✓' : reveal && k === chosen ? '✗' : KEY4[i]}</span><span>${E(q.a[k])}</span></button>`).join('')}</div>`;
-const expl = q => `<div class="expl"><p>${E(q.ex)}</p><div class="refs">${q.refs.map(Laws.chip).join('')}</div></div>`;
+const expl = q => `<div class="expl"><p>${E(q.ex)}</p>${q.refs.length ? `<div class="refs">${q.refs.map(Laws.chip).join('')}</div>` : ''}</div>`;
 function quizView() {
   if (!quiz) return location.replace('#/practice'); const { i } = quiz, n = quiz.qs.length;
   if (i >= n) { const ok = quiz.qs.filter(r => quiz.a[r.id] === 0).length, bad = quiz.qs.filter(r => quiz.a[r.id] !== 0); put(page(`${ok} מתוך ${n}`, ok === n ? 'הכול נכון.' : 'הטעויות נשמרו לתרגול חוזר.', (bad.length ? row('לחזור עליהן', `<ul class="list">${bad.map(r => `<li class="item"><b>${E(ALL.q[r.id].q)}</b><span class="sm">${E(ALL.q[r.id].a[0])}</span></li>`).join('')}</ul>`) : '') + row('המשך', `<div class="line"><a class="btn" href="#/practice">תרגול נוסף</a><a class="btn g" href="#/">לדף הבית</a></div>`))); act = {}; main.scrollTop = 0; return; }
@@ -108,7 +117,7 @@ function cards(s) {
 let POOL;
 async function drill() {
   put(page('איפה זה כתוב?', '', '<p class="boot">מכין שאלות…</p>'));
-  if (!POOL) { POOL = []; const ids = new Set(SUBJECTS.flatMap(s => [...D[s.id].used])); for (const id of ids) { try { const l = await Laws.load(id); for (const x of l.items) if (x.n && !x.x && x.t && x.t.length > 5 && x.p.length && !/^\(?(בוטל|נמחק|פקע)/.test(x.p[0][2]) && !/הגדרות|פרשנות|תחילה|תחולה|ביצוע|תקנות|תיקון|ביטול חוק|שמירת|הוראות מעבר|אגרות|עונשין$/.test(x.t)) POOL.push({ id, n: x.n.replace(/\.$/, ''), t: x.t, k: Laws.byId[id].subj }); } catch {} } }
+  if (!POOL) { POOL = []; const ids = new Set(SUBJECTS.filter(s => 'ICB'.includes(s.part)).flatMap(s => [...D[s.id].used])); for (const id of ids) { try { const l = await Laws.load(id); for (const x of l.items) if (x.n && !x.x && x.t && x.t.length > 5 && x.p.length && !/^\(?(בוטל|נמחק|פקע)/.test(x.p[0][2]) && !/הגדרות|פרשנות|תחילה|תחולה|ביצוע|תקנות|תיקון|ביטול חוק|שמירת|הוראות מעבר|אגרות|עונשין$/.test(x.t)) POOL.push({ id, n: x.n.replace(/\.$/, ''), t: x.t, k: Laws.byId[id].subj }); } catch {} } }
   if (POOL.length < 20) return put(page('איפה זה כתוב?', 'החקיקה עדיין לא הורדה למכשיר. התחברו לאינטרנט ונסו שוב.', '')); let i = 0, ok = 0; const N = 10;
   const next = () => {
     if (location.hash !== '#/drill') return; if (i >= N) { put(page(`${ok} מתוך ${N}`, 'התמצאות מהירה בקובץ החקיקה חוסכת זמן בחלק המהותי.', row('המשך', '<div class="line"><button class="btn" data-act="re">עוד סיבוב</button><a class="btn g" href="#/practice">חזרה לתרגול</a></div>'))); act = { re: drill }; return; }
@@ -228,7 +237,7 @@ function route() {
   try {
     const get = async f => { const r = await fetch('data/' + f + '.txt'); if (!r.ok) throw new Error(f); return r.text(); };
     const [T, w] = await Promise.all([Promise.all(SUBJECTS.map(s => get(s.id))), get('writing'), Laws.init()]);
-    SUBJECTS.forEach((s, i) => { const d = D[s.id] = Parse.parseSubject(s.id, T[i]); d.used = new Set([...d.questions, ...d.cards].flatMap(x => x.refs.map(r => r.split(':')[0]))); d.questions.forEach(q => ALL.q[q.id] = q); d.cards.forEach(c => ALL.c[c.id] = c); }); WR = Parse.parseWriting(w);
+    SUBJECTS.forEach((s, i) => { const d = D[s.id] = Parse.parseSubject(s.id, T[i]); d.used = new Set([...d.questions, ...d.cards].flatMap(x => x.refs.map(r => r.split(':')[0]))); if (s.part === 'D' || s.part === 'X') for (const l of d.lessons) for (const m of l.body.matchAll(/\[(\w+):/g)) d.used.add(m[1]); d.questions.forEach(q => ALL.q[q.id] = q); d.cards.forEach(c => ALL.c[c.id] = c); }); WR = Parse.parseWriting(w);
   } catch (e) { console.error(e); main.innerHTML = '<p class="empty">חומר הלימוד לא נטען. בדקו את החיבור לאינטרנט ופתחו שוב.</p>'; return; }
   addEventListener('hashchange', route); route(); navigator.storage?.persist?.().catch(() => {}); sw().catch(e => console.warn(e));
 })();

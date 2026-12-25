@@ -1,7 +1,7 @@
 // שמירת ההתקדמות במכשיר. הכול נשאר באייפד; אין שרת.
 const DB = (() => {
   const KEY = 'israel-law-study.v1', DAY = 864e5;
-  const blank = () => ({ v: 1, q: {}, cards: {}, lessons: {}, days: {}, exams: [], writing: {}, set: { exam: '', fs: 0 }, run: null });
+  const blank = () => ({ v: 1, q: {}, cards: {}, lessons: {}, days: {}, exams: [], writing: {}, notes: {}, reads: {}, set: { exam: '', fs: 0 }, run: null });
   let d;
   try { d = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { d = blank(); }
   const today = (t = Date.now()) => new Date(t).toLocaleDateString('sv');

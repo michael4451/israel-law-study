@@ -1,5 +1,6 @@
 // ממיר את נוסחי החוקים מוויקיטקסט לקובצי JSON קלים עבור האפליקציה.
 //   node tools/build-laws.js --fetch   הורדת הנוסח העדכני והמרה
+//   node tools/build-laws.js --new     הורדה רק של חוקים שעוד אין להם מקור ב-.cache
 //   node tools/build-laws.js           המרה בלבד מתוך tools/.cache
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), CACHE = path.join(__dirname, '.cache'), OUT = path.join(ROOT, 'laws');
@@ -7,7 +8,7 @@ const LAWS = require('./laws-list.js'); // [id, title, subject]
 const fname = t => t.replace(/[:"]/g, '_') + '.json';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function fetchAll() {
+async function fetchAll(LAWS) {
   fs.mkdirSync(CACHE, { recursive: true });
   for (let i = 0; i < LAWS.length; i += 12) {
     let cont = {};
@@ -80,14 +81,17 @@ function convert(raw) {
   }
   return { title: title || raw.title, items };
 }
+// מסמך בלי סעיפים ממוספרים: כל פסקה הופכת לפריט
+function plain(t) { return t.replace(/\[\[קובץ:[^\n]*\n/g, '').split(/\n\s*\n/).map(x => inline(x.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')).replace(/<[^>]*>/g, '').trim()).filter(x => x.length > 40 && !/^(\{\{|\[\[|קטגוריה|\*|=)/.test(x)).map((x, i) => ({ n: String(i + 1), t: 'פסקה', p: [[0, '', x]] })); }
 (async () => {
-  if (process.argv.includes('--fetch')) await fetchAll();
+  if (process.argv.includes('--fetch')) await fetchAll(LAWS);
+  if (process.argv.includes('--new')) await fetchAll(LAWS.filter(l => !fs.existsSync(path.join(CACHE, fname(l[1])))));
   fs.mkdirSync(OUT, { recursive: true });
   const index = [];
   for (const [id, t, subj] of LAWS) {
     const f = path.join(CACHE, fname(t));
     if (!fs.existsSync(f)) { console.warn('אין מקור:', t); continue; }
-    const raw = JSON.parse(fs.readFileSync(f, 'utf8')), c = convert(raw);
+    const raw = JSON.parse(fs.readFileSync(f, 'utf8')), c = convert(raw); if (id === 'independence') c.items = plain(raw.text);
     const json = JSON.stringify({ id, name: t, title: c.title, rev: raw.rev, date: raw.ts.slice(0, 10), items: c.items });
     if (/\{\{|\}\}/.test(json)) console.warn('שאריות תבנית:', t, (json.match(/.{30}(\{\{|\}\}).{30}/) || [])[0]);
     fs.writeFileSync(path.join(OUT, id + '.json'), json);
