@@ -66,3 +66,4 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink)}dialog::backdr
  .row,.sec{grid-template-columns:minmax(0,1fr);gap:8px}.phead,.lh{padding-inline-start:0}.sheet{--marg:0px;width:100vw}.lawtools{flex-wrap:wrap}.toc{flex-basis:100%}.card{padding:24px 18px}#toast{bottom:84px}.top{top:calc(-1*(env(safe-area-inset-top) + 16px));margin-top:calc(-1*(env(safe-area-inset-top) + 16px))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.item:has(>.line){grid-template-columns:1fr}.item>.end.line{grid-column:1;grid-row:auto}}
+.top+.row{border-top:0;padding-top:0}
