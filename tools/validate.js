@@ -4,7 +4,7 @@ const laws = {}; const sec = (id, n) => { laws[id] ??= fs.existsSync(P + 'laws/'
 const NOREF = ['theory', 'intl', 'hebrew']; // קורסים שאינם נשענים על חקיקה ישראלית
 let bad = 0, tot = 0, c = {}, seen = new Set(), longest = 0;
 for (const s of S) { const d = parseSubject(s.id, fs.readFileSync(P + 'data/' + s.id + '.txt', 'utf8')); const err = m => { bad++; console.log('✗', s.id, m); };
-  const chk = (r, w) => { const [l, n] = r.split(':'), x = sec(l, n); if (!x) err(`הפניה חסרה ${r} (${w})`); else if (!x.p.length || /^\(?(בוטל|נמחק|פקע)/.test(x.p[0][2])) err(`סעיף ריק או בטל ${r} (${w})`); return x; };
+  const chk = (r, w) => { const [l, n] = r.split(':'), x = sec(l, n); if (!x) err(`הפניה חסרה ${r} (${w})`); else if (!x.p.length || x.p.every(p => /^\(?(בוטל|נמחק|פקע)/.test(p[2]))) err(`סעיף ריק או בטל ${r} (${w})`); return x; };
   for (const l of d.lessons) for (const m of l.body.matchAll(/\[(\w+:[^\]\s]+)\]/g)) chk(m[1], l.title);
   for (const x of d.cases) if (!x.src || !x.ask) err('פסק דין: ' + x.name);
   for (const l of d.lessons) for (const t of l.body.split('\n')) if (t.startsWith('^ ') && t.split(' | ').length !== 2) err('שאלה פתוחה: ' + t.slice(0, 50));
