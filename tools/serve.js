@@ -1,0 +1,4 @@
+// שרת סטטי מקומי לפיתוח, תחת נתיב משנה כמו ב-GitHub Pages
+const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), P = '/israel-law-study/';
+const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json' };
+http.createServer((q, s) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { s.writeHead(302, { location: P }); return s.end(); } const f = path.normalize(path.join(R, u.startsWith(P) ? u.slice(P.length) || 'index.html' : 'x')); if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': (T[f.split('.').pop()] || 'application/octet-stream') + '; charset=utf-8', 'cache-control': 'no-cache' }); fs.createReadStream(f).pipe(s); }).listen(process.env.PORT || 8137, '127.0.0.1');
