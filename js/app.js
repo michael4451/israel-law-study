@@ -33,6 +33,7 @@ const newCards = s => Object.values(ALL.c).filter(c => (s ? c.s === s : begun(c.
 const mistakes = () => qs(q => seenQ(q)?.w);
 function mastery(s) { const d = D[s], q = d.questions, L = d.lessons; const a = q.reduce((n, x) => n + Math.min(2, seenQ(x)?.s || 0) / 2, 0) / q.length, b = L.filter(l => DB.d.lessons[l.id]).length / L.length, c = d.cards.filter(x => (DB.d.cards[x.id]?.i || 0) >= 3).length / d.cards.length; return Math.round((a * .6 + b * .25 + c * .15) * 100); }
 const daysTo = () => DB.d.set.exam ? Math.round((new Date(DB.d.set.exam + 'T00:00') - new Date(DB.today() + 'T00:00')) / DB.DAY) : null;
+const DEEP = /^לעומק: /; // שיעורים שמוצגים בקבוצה נפרדת בעמוד המקצוע
 const nextLesson = () => { for (const s of ORDER) { const l = D[s.id].lessons.find(l => !DB.d.lessons[l.id]); if (l) return [s, l]; } };
 // סדר הלימוד הוא סדר התוכנית שב-subjects.js
 const ORDER = PROGRAM.flatMap(y => y.s).map(x => SUB[x]), YEARS = PROGRAM.slice(0, 3);
@@ -62,7 +63,7 @@ function learn() {
 }
 function subject(id) {
   const s = SUB[id], d = D[id]; if (!s) return learn();
-  put(page(s.name, `${PROGRAM.find(y => y.s.includes(id)).name} · ${{ I: 'כאן מתחילים, בלי שום ידע קודם', D: 'קורס תואר, לא נכלל בבחינות המדומות', X: 'יחידת התעמקות, לא נכללת בבחינות המדומות' }[s.part] || 'חלק מ' + PART[s.part].name}`, row('שיעורים', `<ul class="list">${d.lessons.map(l => `<li><a class="item${DB.d.lessons[l.id] ? ' done' : ''}" href="#/lesson/${l.id}"><b>${E(l.title)}</b></a></li>`).join('')}</ul>`) +
+  put(page(s.name, `${PROGRAM.find(y => y.s.includes(id)).name} · ${{ I: 'כאן מתחילים, בלי שום ידע קודם', D: 'קורס תואר, לא נכלל בבחינות המדומות', X: 'יחידת התעמקות, לא נכללת בבחינות המדומות' }[s.part] || 'חלק מ' + PART[s.part].name}`, [['שיעורים', l => !DEEP.test(l.title), ''], ['לעומק', l => DEEP.test(l.title), 'שיעורים ארוכים יותר, עם ניתוח, ויכוחים ושאלות כתיבה. מתאימים אחרי הבסיס.']].map(([h, f, sub]) => { const L = d.lessons.filter(f); return L.length ? row(h, `<ul class="list">${L.map(l => `<li><a class="item${DB.d.lessons[l.id] ? ' done' : ''}" href="#/lesson/${l.id}"><b>${E(l.title.replace(DEEP, ''))}</b></a></li>`).join('')}</ul>`, sub) : ''; }).join('') +
     row('תרגול', `<div class="line"><a class="btn" href="#/practice/go/subj/${id}">תרגול ${d.questions.length} שאלות</a><a class="btn g" href="#/cards/${id}">${d.cards.length} כרטיסיות</a></div>`) +
     (d.cases.length ? row('פסקי דין לקריאה', `<ul class="list">${d.cases.map(c => { const k = id + ':' + c.name; return `<li class="pad"><b>${E(c.name)}</b><span class="sm mut">${E(c.cite)}</span><p>${E(c.held)}</p><p><b>לחשוב תוך כדי קריאה: </b>${E(c.ask)}</p><div class="line sp"><a href="${E(/^https:/.test(c.src) ? c.src : 'https://he.wikipedia.org/wiki/' + encodeURIComponent(c.src.replace(/ /g, '_')))}" target="_blank" rel="noopener">רקע לפסק הדין ↗</a><label class="rd"><input type="checkbox" data-act="read" data-k="${E(k)}" ${DB.d.reads[k] ? 'checked' : ''}> קראתי</label></div></li>`; }).join('')}</ul>`, 'הקישורים דורשים אינטרנט') : '') +
     row('חקיקה', `<ul class="list">${Laws.index.filter(l => l.subj === id || d.used.has(l.id)).map(l => `<li><a class="item" href="#/law/${l.id}"><b>${E(l.name)}</b><span class="end">${l.secs} סעיפים</span></a></li>`).join('')}</ul>`), ['#/learn', 'תוכנית הלימודים']));
