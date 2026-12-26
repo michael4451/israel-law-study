@@ -104,6 +104,8 @@ foi|חוק חופש המידע|admin
 reasons|חוק לתיקון סדרי המינהל (החלטות והנמקות)|admin
 blarmy|חוק-יסוד: הצבא|constitutional
 blreferendum|חוק-יסוד: משאל עם|constitutional
+bltorah|חוק-יסוד: לימוד תורה|constitutional
+bljerusalem|חוק-יסוד: ירושלים בירת ישראל|constitutional
 independence|מגילת העצמאות של מדינת ישראל|constitutional
 returnlaw|חוק השבות|constitutional
 citizenship|חוק האזרחות|constitutional
