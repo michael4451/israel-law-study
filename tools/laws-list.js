@@ -119,4 +119,44 @@ pricecontrol|חוק פיקוח על מחירי מצרכים ושירותים|xre
 bankservice|חוק הבנקאות (שירות ללקוח)|xreg
 govcorp|חוק החברות הממשלתיות|corporate
 amutot|חוק העמותות|corporate
+trust|חוק הנאמנות|contracts
+partnership|פקודת השותפויות|corporate
+coops|פקודת האגודות השיתופיות|corporate
+votingregs|תקנות החברות (הצבעה בכתב והודעות עמדה)|corporate
+planning|חוק התכנון והבניה|property|188-202ב
+purchasetax|תקנות מיסוי מקרקעין (שבח ורכישה) (מס רכישה)|property
+landregs|תקנות המקרקעין (ניהול ורישום)|property
+expropriation|פקודת הקרקעות (רכישה לצרכי צבור)|property
+baradvert|כללי לשכת עורכי הדין (פרסומת)|ethics
+barother|כללי לשכת עורכי הדין (עיסוק אחר)|ethics
+bardirector|כללי לשכת עורכי הדין (דירקטורים בחברה ציבורית)|ethics
+bardisc|כללי לשכת עורכי הדין (סדרי הדין בבתי הדין המשמעתיים)|ethics
+barviolence|כללים למניעת אלימות במשפחה (יידוע בידי עורכי דין)|ethics
+aml|חוק איסור הלבנת הון|ethics
+stateliab|חוק הנזיקים האזרחיים (אחריות המדינה)|torts
+patient|חוק זכויות החולה|torts
+harassprev|חוק למניעת הטרדה מאיימת|torts
+motorins|פקודת ביטוח רכב מנועי|torts
+mental|חוק טיפול בחולי נפש|criminal
+parole|חוק שחרור על-תנאי ממאסר|criminal
+probation|פקודת המבחן|criminal
+drugs|פקודת הסמים המסוכנים|crimproc|36א-36ט
+adminoff|חוק העבירות המינהליות|crimproc
+retrialregs|תקנות בתי המשפט (סדרי דין במשפט חוזר)|crimproc
+crimregs|תקנות סדר הדין הפלילי|crimproc
+telecom|חוק סדר הדין הפלילי (סמכויות אכיפה – נתוני תקשורת)|crimproc
+deathinq|חוק חקירת סיבות מוות|crimproc
+witnessprot|חוק להגנה על עדים|evidence
+courtfees|תקנות בתי המשפט (אגרות)|civil
+mediation|תקנות בתי המשפט (גישור)|civil
+classregs|תקנות תובענות ייצוגיות|civil
+arbregs|תקנות סדרי הדין בעניני בוררות|civil
+smallclaims|תקנות שיפוט בתביעות קטנות (סדרי דין)|jurisdiction
+bagatz|תקנות סדר הדין בבית המשפט הגבוה לצדק|jurisdiction
+noleave|צו בתי המשפט (סוגי החלטות שלא תינתן בהן רשות ערעור)|jurisdiction
+furtherregs|תקנות סדר הדין בדיון נוסף|jurisdiction
+admintrib|חוק בתי דין מינהליים|jurisdiction
+foreignimm|חוק חסינות מדינות זרות|jurisdiction
+divorcejur|חוק שיפוט בעניני התרת נישואין (מקרים מיוחדים וסמכות בין-לאומית)|family
+youthcare|חוק הנוער (טיפול והשגחה)|family
 `.trim().split('\n').map(l => l.split('|'));

@@ -1,10 +1,10 @@
 // ממיר את נוסחי החוקים מוויקיטקסט לקובצי JSON קלים עבור האפליקציה.
 //   node tools/build-laws.js --fetch   הורדת הנוסח העדכני והמרה
-//   node tools/build-laws.js --new     הורדה רק של חוקים שעוד אין להם מקור ב-.cache
+//   node tools/build-laws.js --new     הורדה רק של חוקים חדשים, שאין להם עדיין קובץ ב-laws או ב-.cache
 //   node tools/build-laws.js           המרה בלבד מתוך tools/.cache
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), CACHE = path.join(__dirname, '.cache'), OUT = path.join(ROOT, 'laws');
-const LAWS = require('./laws-list.js'); // [id, title, subject]
+const LAWS = require('./laws-list.js'); // [id, title, subject, טווח סעיפים אם נדרש רק חלק]
 const fname = t => t.replace(/[:"]/g, '_') + '.json';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -58,7 +58,7 @@ function head(line) {
 function convert(raw) {
   const items = []; let sec = null, title = '', started = false;
   const text = raw.text.replace(/\{\{טורים שווים \|\n([\s\S]*?)\s\|\s([^|{}\n]*)\}\}/g, '$1 – $2').replace(/\{\{ח:חתימות[\s\S]*$/, '').replace(/\{\{ח:פתיח-התחלה\}\}[\s\S]*?\{\{ח:סוגר\}\}/, '').replace(/<div class="law-toc">[\s\S]*?\n<\/div>/g, '');
-  const push = (lvl, lab, txt) => { txt = inline(txt); lab = inline(lab || ''); if (!txt && !lab) return; if (!sec) { sec = { p: [] }; items.push(sec); } sec.p.push([lvl, lab, txt]); };
+  const push = (lvl, lab, txt) => { txt = inline(txt).replace(/\{\{[^|{}]*\|\s*|\}\}/g, ''); lab = inline(lab || ''); if (!txt && !lab) return; if (!sec) { sec = { p: [] }; items.push(sec); } sec.p.push([lvl, lab, txt]); };
   for (let line of text.split('\n')) {
     line = line.trim(); if (!line || /^\[\[קטגוריה/.test(line)) continue;
     if (!line.startsWith('{{')) { if (started) push(1, '', line.replace(/^[*:#]+/, '')); continue; }
@@ -85,17 +85,23 @@ function convert(raw) {
 function plain(t) { return t.replace(/\[\[קובץ:[^\n]*\n/g, '').split(/\n\s*\n/).map(x => inline(x.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')).replace(/<[^>]*>/g, '').trim()).filter(x => x.length > 40 && !/^(\{\{|\[\[|קטגוריה|\*|=)/.test(x)).map((x, i) => ({ n: String(i + 1), t: 'פסקה', p: [[0, '', x]] })); }
 (async () => {
   if (process.argv.includes('--fetch')) await fetchAll(LAWS);
-  if (process.argv.includes('--new')) await fetchAll(LAWS.filter(l => !fs.existsSync(path.join(CACHE, fname(l[1])))));
+  if (process.argv.includes('--new')) await fetchAll(LAWS.filter(l => !fs.existsSync(path.join(CACHE, fname(l[1]))) && !fs.existsSync(path.join(OUT, l[0] + '.json'))));
   fs.mkdirSync(OUT, { recursive: true });
   const index = [];
-  for (const [id, t, subj] of LAWS) {
+  const add = (id, name, subj, o, kb) => index.push({ id, name, subj, date: o.date, secs: o.items.filter(x => x.n && !x.x).length, kb });
+  for (const [id, t, subj, range] of LAWS) {
+    const name = range ? `${t} (סעיפים ${range.replace('-', '–')})` : t, have = path.join(OUT, id + '.json');
     const f = path.join(CACHE, fname(t));
-    if (!fs.existsSync(f)) { console.warn('אין מקור:', t); continue; }
+    if (!fs.existsSync(f)) { // אין עותק מקור מקומי: משאירים את ההמרה הקיימת
+      if (!fs.existsSync(have)) { console.warn('אין מקור:', t); continue; }
+      const b = fs.readFileSync(have); add(id, name, subj, JSON.parse(b), Math.round(b.length / 1024)); continue;
+    }
     const raw = JSON.parse(fs.readFileSync(f, 'utf8')), c = convert(raw); if (id === 'independence') c.items = plain(raw.text);
-    const json = JSON.stringify({ id, name: t, title: c.title, rev: raw.rev, date: raw.ts.slice(0, 10), items: c.items });
+    if (range) { const [a, b] = range.split('-'), k = n => c.items.findIndex(x => x.n && !x.x && x.n.replace(/\.$/, '') === n); if (k(a) < 0 || k(b) < 0) throw new Error('טווח: ' + t); c.items = c.items.slice(k(a), k(b) + 1); }
+    const json = JSON.stringify({ id, name, title: c.title, rev: raw.rev, date: raw.ts.slice(0, 10), items: c.items });
     if (/\{\{|\}\}/.test(json)) console.warn('שאריות תבנית:', t, (json.match(/.{30}(\{\{|\}\}).{30}/) || [])[0]);
-    fs.writeFileSync(path.join(OUT, id + '.json'), json);
-    index.push({ id, name: t, subj, date: raw.ts.slice(0, 10), secs: c.items.filter(x => x.n && !x.x).length, kb: Math.round(Buffer.byteLength(json) / 1024) });
+    fs.writeFileSync(have, json);
+    add(id, name, subj, { date: raw.ts.slice(0, 10), items: c.items }, Math.round(Buffer.byteLength(json) / 1024));
   }
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
   console.log(index.length + ' חוקים, ' + index.reduce((a, x) => a + x.kb, 0) + 'KB');
