@@ -15,4 +15,7 @@ for (const s of S) { const d = parseSubject(s.id, fs.readFileSync(P + 'data/' + 
     if (process.argv[2] === '--refs' && (!process.argv[3] || process.argv[3].split(',').includes(s.id))) { console.log(`\n? ${q.q.slice(0,170)}\n+ ${q.a[0]}\n= ${q.ex}`); for (const [r, x] of xs) x && console.log(`  §${r}: ` + x.p.map(p => p[1] + p[2]).join(' ').slice(0, +process.argv[4] || 500)); } }
   c[s.id] = [d.lessons.length, d.cards.length, d.questions.length, d.cases.length].join('/'); }
 { const { PROGRAM } = S, ids = PROGRAM.flatMap(y => y.s); if (ids.length !== S.length || new Set(ids).size !== S.length) { bad++; console.log('✗ התוכנית אינה כוללת כל מקצוע פעם אחת'); } }
+{ const { PROGRAM, PREREQ, DEGREE, MAP } = S, o = PROGRAM.flatMap(y => y.s), e = m => { bad++; console.log('✗', m); };
+  for (const s of S) { const p = PREREQ[s.id]; if (!p) { e('חסרות דרישות קדם: ' + s.id); continue; } for (const x of [...p.must || [], ...p.rec || []]) if (!o.includes(x) || o.indexOf(x) >= o.indexOf(s.id)) e(`דרישת קדם אחרי הקורס: ${x} → ${s.id}`); }
+  const L = DEGREE.flatMap(y => y[1]); if (L.reduce((a, x) => a + x[1], 0) !== 110) e('נ״ז חובה אינן 110'); for (const x of L) for (const i of x[3]) if (!o.includes(i)) e('מקצוע לא קיים בהשוואה: ' + i); for (const i in MAP) if (!o.includes(i)) e('תרשים: ' + i); }
 console.log(c, 'שאלות:', tot, 'שגיאות:', bad, 'התשובה הנכונה היא הארוכה ביותר ב־', longest); process.exit(bad ? 1 : 0);
