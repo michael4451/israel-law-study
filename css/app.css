@@ -1,7 +1,7 @@
 /* העיקרון: מבנה עמוד של ספר חוקים ישראלי – כותרת שוליים מימין, והטקסט לצידה */
 :root{--bg:#eef2f3;--card:#fff;--ink:#14232a;--mut:#55676e;--line:#d3dcdf;--acc:#0b5563;--acc-ink:#fff;--soft:#dfeaec;--ok:#24703f;--okbg:#e2f1e6;--bad:#a93a26;--badbg:#f8e6e1;--gold:#8a6412;--goldbg:#f6ecd4;--mark:#fbe29a;
- --ui:-apple-system,"SF Hebrew",system-ui,"Segoe UI","Arial Hebrew",Arial,sans-serif;--law:"New Peninim MT","Frank Ruehl CLM","FrankRuehl",David,"Times New Roman",serif;--marg:150px;--r:10px;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#10191c;--card:#182428;--ink:#e6eef0;--mut:#9db0b6;--line:#2c3c42;--acc:#6fc0d0;--acc-ink:#08222a;--soft:#1f3238;--ok:#7fd19a;--okbg:#17331f;--bad:#f0967f;--badbg:#3a1f19;--gold:#e3bb63;--goldbg:#33290f;--mark:#6b5313}}
+ --ui:-apple-system,"SF Hebrew",system-ui,"Segoe UI","Arial Hebrew",Arial,sans-serif;--law:"New Peninim MT","Frank Ruehl CLM","FrankRuehl",David,"Times New Roman",serif;--marg:150px;--r:10px;color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10191c;--card:#182428;--ink:#e6eef0;--mut:#9db0b6;--line:#2c3c42;--acc:#6fc0d0;--acc-ink:#08222a;--soft:#1f3238;--ok:#7fd19a;--okbg:#17331f;--bad:#f0967f;--badbg:#3a1f19;--gold:#e3bb63;--goldbg:#33290f;--mark:#6b5313}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--ui);height:100%;display:grid;grid-template-columns:auto 1fr;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
@@ -9,8 +9,8 @@ a{color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2p
 h1{font-size:1.65rem;line-height:1.25;margin:0;font-weight:700;text-wrap:balance}h2{font-size:1.2rem;line-height:1.35;margin:0}h3{font-size:1.05rem;margin:0}p{margin:0}
 /* ניווט */
 #nav{background:var(--card);border-inline-end:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 10px);width:92px;display:flex;flex-direction:column;gap:4px;overflow:auto}
-#nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:var(--r);text-decoration:none;color:var(--mut);font-size:.8rem;min-height:58px;justify-content:center}
-#nav a[aria-current]{background:var(--soft);color:var(--acc);font-weight:700}#nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav a,#nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:var(--r);text-decoration:none;color:var(--mut);font-size:.8rem;min-height:58px;justify-content:center}
+#nav button{border:0;background:none;margin-top:auto}#nav a[aria-current]{background:var(--soft);color:var(--acc);font-weight:700}#nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #main{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 26px) max(26px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 60px);min-width:0}
 .wrap{max-width:920px;margin-inline:auto}.phead{margin-bottom:22px;padding-inline-start:calc(var(--marg) + 22px)}.phead p{color:var(--mut);margin-top:5px;max-width:62ch}
 .back{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;color:var(--acc);padding:0;text-decoration:none}
@@ -62,7 +62,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink)}dialog::backdr
 .chk{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:11px 14px;align-items:start}.chk input{width:22px;height:22px;margin-top:3px;accent-color:var(--acc)}
 .week{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;align-items:end;height:92px}.week i{background:var(--acc);border-radius:4px 4px 0 0;min-height:3px;display:block}.week i.z{background:var(--line)}
 @media(max-width:700px){:root{--marg:0px}body{grid-template-columns:1fr;grid-template-rows:1fr auto;font-size:16.5px}#main{padding-inline:16px;padding-top:calc(env(safe-area-inset-top) + 16px)}
- #nav{order:2;width:auto;flex-direction:row;border:0;border-top:1px solid var(--line);padding:5px 4px calc(env(safe-area-inset-bottom) + 4px)}#nav a{flex:1;min-height:50px;padding:4px 0;font-size:.72rem}
+ #nav{order:2;width:auto;flex-direction:row;border:0;border-top:1px solid var(--line);padding:5px 4px calc(env(safe-area-inset-bottom) + 4px)}#nav a,#nav button{flex:1;min-width:0;margin:0;min-height:50px;padding:4px 0;font-size:.72rem}
  .row,.sec{grid-template-columns:minmax(0,1fr);gap:8px}.phead,.lh{padding-inline-start:0}.sheet{--marg:0px;width:100vw}.lawtools{flex-wrap:wrap}.toc{flex-basis:100%}.card{padding:24px 18px}#toast{bottom:84px}.top{top:calc(-1*(env(safe-area-inset-top) + 16px));margin-top:calc(-1*(env(safe-area-inset-top) + 16px))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.item:has(>.line){grid-template-columns:1fr}.item>.end.line{grid-column:1;grid-row:auto}}

@@ -20,7 +20,7 @@ async function openSheet(ref) { // בלי ref: רשימת החוקים
 }
 const lawList = f => { const L = Laws.index.filter(l => l.name.includes(f.trim())); return L.length ? `<ul class="list">${L.map(l => `<li><button class="item" data-act="sheetlaw" data-id="${l.id}"><b>${E(l.name)}</b></button></li>`).join('')}</ul>` : '<p class="empty">אין חוק בשם הזה בספרייה.</p>'; };
 document.addEventListener('input', e => { if (e.target.id === 'sf') $('#sl').innerHTML = lawList(e.target.value); });
-const G = { ref: b => openSheet(b.dataset.ref), sheetclose: () => sheet.close(), sheetlist: () => openSheet(), sheetlaw: b => openSheet(b.dataset.id + ':') };
+const G = { theme: () => Theme.toggle(), ref: b => openSheet(b.dataset.ref), sheetclose: () => sheet.close(), sheetlist: () => openSheet(), sheetlaw: b => openSheet(b.dataset.id + ':') };
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const f = G[b.dataset.act] || act[b.dataset.act]; if (f) f(b, e); });
 
@@ -228,11 +228,14 @@ async function sw() {
 
 // ---------- ניתוב ----------
 const I = { home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', learn: '<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>', practice: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>', exam: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', laws: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>', stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' };
+// הכפתור מציג את המצב שאליו עוברים
+const themeBtn = () => { const b = $('#nav [data-act=theme]'); if (!b) return; const d = Theme.dark; b.setAttribute('aria-label', d ? 'מעבר למצב בהיר' : 'מעבר למצב כהה'); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${d ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'}</svg>${d ? 'בהיר' : 'כהה'}`; };
+addEventListener('themechange', themeBtn);
 const NAV = [['', 'home', 'בית'], ['learn', 'learn', 'לימוד'], ['practice', 'practice', 'תרגול'], ['exam', 'exam', 'בחינה'], ['laws', 'laws', 'חוקים'], ['stats', 'stats', 'התקדמות']];
 const TAB = { '': '', path: '', learn: 'learn', lesson: 'learn', practice: 'practice', quiz: 'practice', cards: 'practice', drill: 'practice', exam: 'exam', writing: 'exam', laws: 'laws', law: 'laws', stats: 'stats' };
 function route() {
   const [, a = '', b, c, d] = location.hash.split('/'); act = {}; clearInterval(timer); if (sheet.open) sheet.close(); if (dlg.open) dlg.close();
-  $('#nav').innerHTML = NAV.map(([h, i, t]) => `<a href="#/${h}" ${TAB[a] === h ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>${t}</a>`).join('');
+  $('#nav').innerHTML = NAV.map(([h, i, t]) => `<a href="#/${h}" ${TAB[a] === h ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>${t}</a>`).join('') + '<button type="button" data-act="theme"></button>'; themeBtn();
   const R = { '': home, learn: () => b ? subject(b) : learn(), lesson: () => lesson(b), practice: () => b === 'go' ? go(c, d) : practice(), quiz: quizView, cards: () => cards(SUB[b] ? b : ''), drill, exam: () => b === 'run' ? examRun() : b === 'done' ? examDone() : exam(), writing: () => writing(b), laws, law: () => law(b, c), path, stats };
   main.scrollTop = 0; (R[a] || home)(); main.focus({ preventScroll: true });
 }
