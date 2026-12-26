@@ -8,7 +8,7 @@ self.addEventListener('install', e => e.waitUntil((async () => { const c = await
 self.addEventListener('activate', e => e.waitUntil((async () => { const c = await caches.open(CACHE), ok = new Set(Object.keys(FILES).map(key)); for (const r of await c.keys()) if (!ok.has(r.url)) await c.delete(r); await self.clients.claim(); })()));
 self.addEventListener('message', e => {
   if (e.data === 'skip') self.skipWaiting();
-  if (e.data === 'status') e.waitUntil((async () => { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)), all = Object.keys(FILES); e.ports[0].postMessage({ total: all.length, missing: all.filter(f => !have.has(key(f))) }); })());
+  if (e.data === 'status') e.waitUntil((async () => { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)), all = Object.keys(FILES); e.ports[0].postMessage({ version: VERSION, total: all.length, missing: all.filter(f => !have.has(key(f))) }); })());
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(BASE)) return;

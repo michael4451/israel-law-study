@@ -16,6 +16,6 @@ for (const s of S) { const d = parseSubject(s.id, fs.readFileSync(P + 'data/' + 
   c[s.id] = [d.lessons.length, d.cards.length, d.questions.length, d.cases.length].join('/'); }
 { const { PROGRAM } = S, ids = PROGRAM.flatMap(y => y.s); if (ids.length !== S.length || new Set(ids).size !== S.length) { bad++; console.log('✗ התוכנית אינה כוללת כל מקצוע פעם אחת'); } }
 { const { PROGRAM, PREREQ, DEGREE, MAP } = S, o = PROGRAM.flatMap(y => y.s), e = m => { bad++; console.log('✗', m); };
-  for (const s of S) { const p = PREREQ[s.id]; if (!p) { e('חסרות דרישות קדם: ' + s.id); continue; } for (const x of [...p.must || [], ...p.rec || []]) if (!o.includes(x) || o.indexOf(x) >= o.indexOf(s.id)) e(`דרישת קדם אחרי הקורס: ${x} → ${s.id}`); }
+  for (const s of S) { const p = PREREQ[s.id]; if (!p) { e('חסרות דרישות קדם: ' + s.id); continue; } for (const x of p) if (!o.includes(x) || o.indexOf(x) >= o.indexOf(s.id)) e(`דרישת קדם אחרי הקורס: ${x} → ${s.id}`); }
   for (const [y, z, L] of DEGREE) { if (z && L.reduce((a, x) => a + x[1], 0) !== z) e('סכום נ״ז לא מתאים: ' + y); for (const x of L) for (const i of x[2]) if (!o.includes(i)) e('מקצוע לא קיים בהשוואה: ' + i); } for (const i in MAP) if (!o.includes(i)) e('תרשים: ' + i); }
 console.log(c, 'שאלות:', tot, 'שגיאות:', bad, 'התשובה הנכונה היא הארוכה ביותר ב־', longest); process.exit(bad ? 1 : 0);

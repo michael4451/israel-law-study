@@ -43,20 +43,21 @@ const PROGRAM = [
   { name: 'התעמקות', sub: 'מדינה, חברות, כלכלה וחברה', s: ['xstate', 'xmarket', 'xfirm', 'xreg', 'xmoney', 'xsociety'] },
   { name: 'הכנה ללשכה', sub: 'מתכונת, שיטה ותוכנית של 12 שבועות', s: ['barprep'] },
 ];
-// דרישות קדם: must = כמו בשנתון המרכז האקדמי למשפט ולעסקים, תשפ״ז, עמ׳ 44. rec = המלצה שלנו, לפי מה שהשיעורים נשענים עליו
+// מה כדאי ללמוד לפני כל קורס: המלצה שלנו, בתוך סדר השנים של העברית. רשימה רשמית של דרישות הקדם שם לא נמצאה
 const PREREQ = {
-  intro: {}, skills: { rec: ['intro'] }, theory: { rec: ['intro'] }, hebrew: { rec: ['intro'] }, jurisdiction: { rec: ['intro'] }, ethics: { rec: ['intro'] },
-  criminal: { rec: ['intro'] }, contracts: { rec: ['intro'] }, constitutional: { rec: ['intro'] },
-  torts: { must: ['contracts'] }, property: { must: ['contracts'] }, corporate: { must: ['contracts'] }, labor: { must: ['contracts'] },
-  crimproc: { must: ['criminal'] }, evidence: { must: ['criminal'] }, admin: { must: ['constitutional'] }, intl: { rec: ['constitutional'] },
-  civil: { must: ['contracts', 'torts', 'property'] }, family: { rec: ['property'] }, tax: { rec: ['property', 'corporate'] }, insolvency: { rec: ['corporate'] }, welfare: { rec: ['admin'] }, inherit: { rec: ['family'] },
-  xstate: { rec: ['admin'] }, xmarket: { rec: ['contracts', 'theory'] }, xfirm: { rec: ['corporate'] }, xreg: { rec: ['admin', 'corporate'] }, xmoney: { rec: ['tax'] }, xsociety: { rec: ['constitutional', 'theory'] },
-  barprep: { rec: PROGRAM.slice(0, 3).flatMap(y => y.s) },
+  intro: [], skills: ['intro'], theory: ['intro'], hebrew: ['intro'], criminal: ['intro'], contracts: ['intro'], constitutional: ['intro'],
+  torts: ['contracts'], property: ['contracts'], jurisdiction: ['intro'], civil: ['contracts', 'jurisdiction'],
+  admin: ['constitutional'], corporate: ['contracts'], intl: ['constitutional'], crimproc: ['criminal'], evidence: ['criminal'], labor: ['contracts'], tax: ['property', 'corporate'], family: ['property'],
+  insolvency: ['corporate'], inherit: ['family'], welfare: ['admin'], ethics: ['intro'],
+  xstate: ['admin'], xmarket: ['contracts', 'theory'], xfirm: ['corporate'], xreg: ['admin', 'corporate'], xmoney: ['tax'], xsociety: ['constitutional', 'theory'],
+  barprep: PROGRAM.slice(0, 3).flatMap(y => y.s),
 };
-// מיקום בתרשים: [שורה, עמודה מימין, רוחב, שם קצר]
-const MAP = { intro: [0, 0, 8, 'יסודות למתחילים'], criminal: [1, 0, 2, 'עונשין'], contracts: [1, 2, 4, 'חוזים'], constitutional: [1, 6, 2, 'חוקתי'],
-  crimproc: [2, 0, 1, 'סדר דין פלילי'], evidence: [2, 1, 1, 'ראיות'], torts: [2, 2, 1, 'נזיקין'], property: [2, 3, 1, 'קניין'], corporate: [2, 4, 1, 'תאגידים'], labor: [2, 5, 1, 'עבודה'], admin: [2, 6, 1, 'מינהלי'], intl: [2, 7, 1, 'בינלאומי'],
-  civil: [3, 2, 1, 'סדר דין אזרחי'], family: [3, 3, 1, 'משפחה'], tax: [3, 4, 1, 'מיסים'], insolvency: [3, 5, 1, 'חדלות פירעון'], welfare: [3, 6, 1, 'רווחה'], inherit: [4, 3, 1, 'ירושה'] };
+// מפת הלימוד, לפי השנים בעברית: [שורה, עמודה מימין, רוחב, שם קצר]
+const MAP_ROWS = ['שנה א׳', 'שנה א׳', 'שנה א׳', 'שנה ב׳', 'האשכול הראשי'];
+const MAP = { intro: [0, 0, 8, 'מבוא למשפט ישראלי'], skills: [1, 0, 2, 'כתיבה ומחקר'], theory: [1, 2, 4, 'תורת המשפט'], hebrew: [1, 6, 2, 'משפט עברי'],
+  criminal: [2, 0, 2, 'עונשין'], contracts: [2, 2, 4, 'חוזים'], constitutional: [2, 6, 2, 'חוקה'],
+  torts: [3, 3, 1, 'נזיקין'], property: [3, 4, 1, 'קניין'], civil: [3, 5, 1, 'דיון אזרחי'],
+  crimproc: [4, 0, 1, 'דיון פלילי'], evidence: [4, 1, 1, 'ראיות'], corporate: [4, 2, 1, 'תאגידים'], labor: [4, 3, 1, 'עבודה'], family: [4, 4, 1, 'משפחה'], tax: [4, 5, 1, 'מיסים'], admin: [4, 6, 1, 'מינהלי'], intl: [4, 7, 1, 'בינלאומי'] };
 // פסקי דין שמספרם או תוצאתם לא נמצאו בחלק שקראנו מן המקור המקושר
 const NOCHECK = ['ע״א 246/66', 'בר״ע 305/80', 'בג״ץ 1181/03', 'בג״ץ 3071/05'];
 // תוכנית אמיתית להשוואה: בוגר במשפטים, האוניברסיטה העברית, תכנית חד־חוגית (תקנון 2023, תקנון יוני 2024, מידע לתלמידי שנה א׳ תשפ״ה)
