@@ -51,6 +51,10 @@ blpresident|חוק-יסוד: נשיא המדינה|constitutional
 bllands|חוק-יסוד: מקרקעי ישראל|constitutional
 blnation|חוק-יסוד: ישראל – מדינת הלאום של העם היהודי|constitutional
 foundations|חוק יסודות המשפט|constitutional
+lostprop|חוק השבת אבידה|hebrew
+rescue|חוק לא תעמוד על דם רעך|hebrew
+rabcomp|חוק בתי דין רבניים (קיום פסקי דין של גירושין)|hebrew
+relarb|חוק שיפוט בתי דין דתיים (בוררות)|hebrew
 admin|פקודת סדרי השלטון והמשפט|constitutional
 interpret|חוק הפרשנות|constitutional
 interpretord|פקודת הפרשנות|constitutional
