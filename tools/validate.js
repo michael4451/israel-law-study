@@ -8,6 +8,7 @@ for (const s of S) { const d = parseSubject(s.id, fs.readFileSync(P + 'data/' + 
   for (const l of d.lessons) for (const m of l.body.matchAll(/\[(\w+:[^\]\s]+)\]/g)) chk(m[1], l.title);
   for (const x of d.cases) if (!x.src || !x.ask) err('פסק דין: ' + x.name);
   for (const l of d.lessons) for (const t of l.body.split('\n')) if (t.startsWith('^ ') && t.split(' | ').length !== 2) err('שאלה פתוחה: ' + t.slice(0, 50));
+    else if (t.startsWith('& ')) { const x = t.slice(2).split(/\s*\|\s*/); if (x.length !== 3 || !x[2] || !/^(https:\/\/\S+|#\/law\/\S+)?$/.test(x[1])) err('מקור: ' + t.slice(0, 60)); }
   for (const k of d.cards) { if (!k.f || !k.b) err('כרטיסייה ' + k.f); k.refs.forEach(r => chk(r, k.f)); }
   for (const q of d.questions) { tot++; if (q.a.length !== 4 || new Set(q.a).size !== 4) err('מסיחים: ' + q.q); if (!q.ex || !q.refs.length && !NOREF.includes(s.id)) err('חסר הסבר: ' + q.q); if (seen.has(q.q)) err('כפול: ' + q.q); seen.add(q.q);
     if (q.a[0].length === Math.max(...q.a.map(x => x.length))) longest++;
