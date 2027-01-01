@@ -182,6 +182,20 @@ admintrib|חוק בתי דין מינהליים|jurisdiction
 foreignimm|חוק חסינות מדינות זרות|jurisdiction
 divorcejur|חוק שיפוט בעניני התרת נישואין (מקרים מיוחדים וסמכות בין-לאומית)|family
 youthcare|חוק הנוער (טיפול והשגחה)|family
+divorceexec|חוק בתי דין רבניים (קיום פסקי דין של גירושין)|family
+familyamend|חוק לתיקון דיני המשפחה (מזונות)|family
+alimonysec|חוק המזונות (הבטחת תשלום)|family
+adoption|חוק אימוץ ילדים|family
+surrogacy|חוק הסכמים לנשיאת עוברים (אישור הסכם ומעמד היילוד)|family
+eggdonation|חוק תרומת ביציות|family
+marriageage|חוק גיל הנישואין|family
+civilunion|חוק ברית הזוגיות לחסרי דת|family
+relcourts|חוק בתי דין דתיים (כפיית ציות ודרכי דיון)|family
+pensionsplit|חוק לחלוקת חיסכון פנסיוני בין בני זוג שנפרדו|family
+genetic|חוק מידע גנטי|family
+names|חוק השמות|family
+marriagereg|פקודת הנשואין והגירושין (רישום)|family
+popreg|חוק מרשם האוכלוסין|xsociety
 combatants|חוק כליאתם של לוחמים בלתי חוקיים|intl
 extradition|חוק ההסגרה|intl
 genocide|חוק בדבר מניעתו וענישתו של הפשע השמדת עם|intl
