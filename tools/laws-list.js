@@ -136,6 +136,19 @@ disability|חוק שוויון זכויות לאנשים עם מוגבלות|wel
 natins|חוק הביטוח הלאומי|welfare
 health|חוק ביטוח בריאות ממלכתי|welfare
 incsupport|חוק הבטחת הכנסה|welfare
+saad|חוק שירותי הסעד|welfare
+disabwelfare|חוק שירותי רווחה לאנשים עם מוגבלות|welfare
+pubhousing|חוק זכויות הדייר בדיור הציבורי|welfare
+pubhousebuy|חוק הדיור הציבורי (זכויות רכישה)|welfare
+seniors|חוק האזרחים הותיקים|welfare
+compulsoryed|חוק לימוד חובה|welfare
+specialed|חוק חינוך מיוחד|welfare
+pupilrights|חוק זכויות התלמיד|welfare
+mentalrehab|חוק שיקום מתמודדי נפש בקהילה|welfare
+singleparent|חוק סיוע למשפחות שבראשן הורה עצמאי|welfare
+empservice|חוק שירות התעסוקה|welfare
+holocaust|חוק הטבות לניצולי שואה|welfare
+homesupervise|חוק הפיקוח על מעונות|welfare
 regprinciples|חוק עקרונות האסדרה|xreg
 concentration|חוק לקידום התחרות ולצמצום הריכוזיות|xreg
 pricecontrol|חוק פיקוח על מחירי מצרכים ושירותים|xreg
