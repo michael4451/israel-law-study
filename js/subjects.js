@@ -45,7 +45,7 @@ const PROGRAM = [
   { name: 'שנה ב׳', sub: 'חובות שנה ב׳, ותחילת האשכול הראשי', s: ['torts', 'property', 'methods', 'jurisdiction', 'civil', 'admin', 'corporate', 'intl'] },
   { name: 'שנה ג׳', sub: 'האשכול הראשי וקורסים משלימים', s: ['crimproc', 'evidence', 'labor', 'tax', 'insolvency', 'family', 'inherit', 'pil', 'ip', 'welfare', 'ethics'] },
   { name: 'התעמקות', sub: 'מדינה, חברות, כלכלה וחברה', s: ['xstate', 'xmarket', 'xfirm', 'xreg', 'xmoney', 'xsociety'] },
-  { name: 'הכנה ללשכה', sub: 'מתכונת, שיטה ותוכנית של 12 שבועות', s: ['barprep'] },
+  { name: 'הכנה ללשכה', sub: 'מתכונת, חזרה לפי מקצוע, סדנאות כתיבה ותוכנית', s: ['barprep'] },
 ];
 // מה כדאי ללמוד לפני כל קורס: המלצה שלנו, בתוך סדר השנים של העברית. רשימה רשמית של דרישות הקדם שם לא נמצאה
 const PREREQ = {
