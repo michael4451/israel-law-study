@@ -1,7 +1,7 @@
 // בודק את קובצי התוכן: מבנה השאלות והפניות לסעיפים. --refs מדפיס כל שאלה לצד לשון החוק.
 const fs = require('fs'), P = __dirname + '/../'; const { parseSubject } = require('../js/parse.js'); const S = require('../js/subjects.js');
 const laws = {}; const sec = (id, n) => { laws[id] ??= fs.existsSync(P + 'laws/' + id + '.json') ? JSON.parse(fs.readFileSync(P + 'laws/' + id + '.json')) : null; return laws[id]?.items.find(x => x.n && !x.x && x.n.replace(/\.$/, '') === n); };
-const NOREF = ['theory', 'intl', 'hebrew']; // קורסים שאינם נשענים על חקיקה ישראלית
+const NOREF = ['theory', 'compar', 'intl', 'hebrew']; // קורסים שאינם נשענים על חקיקה ישראלית
 let bad = 0, tot = 0, c = {}, seen = new Set(), longest = 0;
 for (const s of S) { const d = parseSubject(s.id, fs.readFileSync(P + 'data/' + s.id + '.txt', 'utf8')); const err = m => { bad++; console.log('✗', s.id, m); };
   const chk = (r, w) => { const [l, n] = r.split(':'), x = sec(l, n); if (!x) err(`הפניה חסרה ${r} (${w})`); else if (!x.p.length || x.p.every(p => /^\(?(בוטל|נמחק|פקע)/.test(p[2]))) err(`סעיף ריק או בטל ${r} (${w})`); return x; };
