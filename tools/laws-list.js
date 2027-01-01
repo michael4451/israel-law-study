@@ -109,6 +109,14 @@ foreignwork|חוק עובדים זרים|labor
 vetreturn|חוק החיילים המשוחררים (החזרה לעבודה)|labor
 incometax|פקודת מס הכנסה|tax
 vat|חוק מס ערך מוסף|tax
+taxcollect|פקודת המסים (גביה)|tax
+investlaw|חוק לעידוד השקעות הון|tax
+renttax|חוק מס הכנסה (פטור ממס על הכנסה מהשכרת דירת מגורים)|tax
+taxexp|תקנות מס הכנסה (ניכוי הוצאות מסויימות)|tax
+vatrate|צו מס ערך מוסף (שיעור המס על עסקה ועל יבוא טובין)|tax
+vatregs|תקנות מס ערך מוסף|tax
+taxplan|תקנות מס הכנסה (תכנון מס החייב בדיווח)|tax
+taxcar|תקנות מס הכנסה (שווי השימוש ברכב)|tax
 bleconomy|חוק-יסוד: משק המדינה|xmoney
 budget|חוק יסודות התקציב|xmoney
 blcomptroller|חוק-יסוד: מבקר המדינה|xmoney
