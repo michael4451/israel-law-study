@@ -98,6 +98,15 @@ labordisp|חוק יישוב סכסוכי עבודה|labor
 womenwork|חוק עבודת נשים|labor
 equalpay|חוק שכר שווה לעובדת ולעובד|labor
 harass|חוק למניעת הטרדה מינית|labor
+sickpay|חוק דמי מחלה|labor
+manpower|חוק העסקת עובדים על ידי קבלני כוח אדם|labor
+empnotice|חוק הודעה לעובד ולמועמד לעבודה (תנאי עבודה והליכי מיון וקבלה לעבודה)|labor
+laborenf|חוק להגברת האכיפה של דיני העבודה|labor
+retirage|חוק גיל פרישה|labor
+whistle|חוק הגנה על עובדים (חשיפת עבירות ופגיעה בטוהר המידות או במנהל התקין)|labor
+youthwork|חוק עבודת הנוער|labor
+foreignwork|חוק עובדים זרים|labor
+vetreturn|חוק החיילים המשוחררים (החזרה לעבודה)|labor
 incometax|פקודת מס הכנסה|tax
 vat|חוק מס ערך מוסף|tax
 bleconomy|חוק-יסוד: משק המדינה|xmoney
