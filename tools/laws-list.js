@@ -199,6 +199,7 @@ noleave|צו בתי המשפט (סוגי החלטות שלא תינתן בהן �
 furtherregs|תקנות סדר הדין בדיון נוסף|jurisdiction
 admintrib|חוק בתי דין מינהליים|jurisdiction
 foreignimm|חוק חסינות מדינות זרות|jurisdiction
+judgecomplaints|חוק נציב תלונות הציבור על שופטים|jurisdiction
 divorcejur|חוק שיפוט בעניני התרת נישואין (מקרים מיוחדים וסמכות בין-לאומית)|family
 youthcare|חוק הנוער (טיפול והשגחה)|family
 divorceexec|חוק בתי דין רבניים (קיום פסקי דין של גירושין)|family
