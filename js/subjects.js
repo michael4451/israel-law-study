@@ -28,6 +28,7 @@ const SUBJECTS = [
   { id: 'intl', name: 'משפט בינלאומי', part: 'D', w: 0 },
   { id: 'tax', name: 'דיני מיסים', part: 'D', w: 0 },
   { id: 'pil', name: 'משפט בין־לאומי פרטי', part: 'D', w: 0 },
+  { id: 'ip', name: 'דיני קניין רוחני', part: 'D', w: 0 },
   { id: 'xstate', name: 'מי מגביל את השלטון?', part: 'X', w: 0 },
   { id: 'xmarket', name: 'הכללים שהשוק עומד עליהם', part: 'X', w: 0 },
   { id: 'xfirm', name: 'מי שולט בחברה, ולטובת מי?', part: 'X', w: 0 },
@@ -40,7 +41,7 @@ const SUBJECTS = [
 const PROGRAM = [
   { name: 'שנה א׳', sub: 'קורסי החובה הראשונים', s: ['intro', 'skills', 'theory', 'contracts', 'criminal', 'constitutional', 'hebrew'] },
   { name: 'שנה ב׳', sub: 'חובות שנה ב׳, ותחילת האשכול הראשי', s: ['torts', 'property', 'jurisdiction', 'civil', 'admin', 'corporate', 'intl'] },
-  { name: 'שנה ג׳', sub: 'האשכול הראשי וקורסים משלימים', s: ['crimproc', 'evidence', 'labor', 'tax', 'insolvency', 'family', 'inherit', 'pil', 'welfare', 'ethics'] },
+  { name: 'שנה ג׳', sub: 'האשכול הראשי וקורסים משלימים', s: ['crimproc', 'evidence', 'labor', 'tax', 'insolvency', 'family', 'inherit', 'pil', 'ip', 'welfare', 'ethics'] },
   { name: 'התעמקות', sub: 'מדינה, חברות, כלכלה וחברה', s: ['xstate', 'xmarket', 'xfirm', 'xreg', 'xmoney', 'xsociety'] },
   { name: 'הכנה ללשכה', sub: 'מתכונת, שיטה ותוכנית של 12 שבועות', s: ['barprep'] },
 ];
@@ -49,7 +50,7 @@ const PREREQ = {
   intro: [], skills: ['intro'], theory: ['intro'], hebrew: ['intro'], criminal: ['intro'], contracts: ['intro'], constitutional: ['intro'],
   torts: ['contracts'], property: ['contracts'], jurisdiction: ['intro'], civil: ['contracts', 'jurisdiction'],
   admin: ['constitutional'], corporate: ['contracts'], intl: ['constitutional'], crimproc: ['criminal'], evidence: ['criminal'], labor: ['contracts'], tax: ['property', 'corporate'], family: ['property'],
-  insolvency: ['corporate'], inherit: ['family'], pil: ['civil', 'family'], welfare: ['admin'], ethics: ['intro'],
+  insolvency: ['corporate'], inherit: ['family'], pil: ['civil', 'family'], ip: ['property'], welfare: ['admin'], ethics: ['intro'],
   xstate: ['admin'], xmarket: ['contracts', 'theory'], xfirm: ['corporate'], xreg: ['admin', 'corporate'], xmoney: ['tax'], xsociety: ['constitutional', 'theory'],
   barprep: PROGRAM.slice(0, 3).flatMap(y => y.s),
 };
@@ -66,7 +67,7 @@ const NOCHECK = ['ע״א 246/66', 'בר״ע 305/80', 'בג״ץ 1181/03', 'בג״
 const DEGREE = [
   ['שנה א׳, חובה', 36, [['דיני חוזים', 6, ['contracts'], 3], ['דיני עונשין', 6, ['criminal'], 3], ['דיני חוקה', 6, ['constitutional'], 3], ['מבוא למשפט עברי', 6, ['hebrew'], 3, 'אפשר גם 4 נ״ז, בתנאים'], ['תורת המשפט א׳', 3, ['theory'], 3], ['תורת המשפט ב׳', 3, ['theory'], 3], ['מבוא למשפט ישראלי', 2, ['intro'], 2], ['כתיבה ומחקר במשפט', 2, ['skills'], 3, 'בלי משוב של מרצה'], ['מבוא למשפט משווה', 2, [], 0]]],
   ['שנה ב׳, חובה', 19, [['דיני נזיקין', 6, ['torts'], 3], ['דיני קניין', 6, ['property'], 3], ['דיון אזרחי', 5, ['jurisdiction', 'civil'], 3], ['שיטות מחקר במשפטים', 2, [], 0]]],
-  ['האשכול הראשי', null, [['משפט מינהלי', null, ['admin'], 3], ['דיני תאגידים', null, ['corporate'], 3], ['משפט בינלאומי פומבי', null, ['intl'], 3], ['דיון פלילי', null, ['crimproc'], 3], ['דיני ראיות', null, ['evidence'], 3], ['דיני עבודה', null, ['labor'], 3], ['דיני מיסים', null, ['tax'], 3], ['דיני משפחה וירושה', null, ['family', 'inherit'], 3], ['משפט בינלאומי פרטי', null, ['pil'], 3], ['דיני קניין רוחני', null, ['corporate'], 1, 'שני שיעורים בתוך תאגידים']]],
+  ['האשכול הראשי', null, [['משפט מינהלי', null, ['admin'], 3], ['דיני תאגידים', null, ['corporate'], 3], ['משפט בינלאומי פומבי', null, ['intl'], 3], ['דיון פלילי', null, ['crimproc'], 3], ['דיני ראיות', null, ['evidence'], 3], ['דיני עבודה', null, ['labor'], 3], ['דיני מיסים', null, ['tax'], 3], ['דיני משפחה וירושה', null, ['family', 'inherit'], 3], ['משפט בינלאומי פרטי', null, ['pil'], 3], ['דיני קניין רוחני', null, ['ip'], 3]]],
 ];
 // הרכב החלק בבחינה: [{ s, w, ok }], ok מסנן את השאלות ששייכות לחלק הזה
 const examMix = p => SUBJECTS.filter(s => s.part === p || (p === 'B' && s.wb)).map(s => { const b = q => !!s.rb && q.refs.length > 0 && q.refs.every(r => s.rb.test(r)); return { s, w: p === 'B' ? s.wb || s.w : s.w, ok: q => p === 'B' ? !s.wb || b(q) : !b(q) }; });

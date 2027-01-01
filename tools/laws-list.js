@@ -226,4 +226,8 @@ tradelevy|חוק היטלי סחר ואמצעי הגנה|intl
 infiltration|חוק למניעת הסתננות (עבירות ושיפוט)|intl
 mla|חוק עזרה משפטית בין מדינות|intl
 hagueabd|חוק אמנת האג (החזרת ילדים חטופים)|intl
+patents|חוק הפטנטים|ip
+trademarks|פקודת סימני מסחר|ip
+designs|חוק העיצובים|ip
+performers|חוק זכויות מבצעים ומשדרים|ip
 `.trim().split('\n').map(l => l.split('|'));
