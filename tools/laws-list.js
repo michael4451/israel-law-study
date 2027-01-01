@@ -165,4 +165,14 @@ admintrib|חוק בתי דין מינהליים|jurisdiction
 foreignimm|חוק חסינות מדינות זרות|jurisdiction
 divorcejur|חוק שיפוט בעניני התרת נישואין (מקרים מיוחדים וסמכות בין-לאומית)|family
 youthcare|חוק הנוער (טיפול והשגחה)|family
+combatants|חוק כליאתם של לוחמים בלתי חוקיים|intl
+extradition|חוק ההסגרה|intl
+genocide|חוק בדבר מניעתו וענישתו של הפשע השמדת עם|intl
+nazis|חוק לעשיית דין בנאצים ובעוזריהם|intl
+seawaters|חוק מימי חופין|intl
+orgimm|חוק חסינויות וזכויות יתר (ארגונים בין-לאומיים ומשלחות מיוחדות)|intl
+tradelevy|חוק היטלי סחר ואמצעי הגנה|intl
+infiltration|חוק למניעת הסתננות (עבירות ושיפוט)|intl
+mla|חוק עזרה משפטית בין מדינות|intl
+hagueabd|חוק אמנת האג (החזרת ילדים חטופים)|intl
 `.trim().split('\n').map(l => l.split('|'));
